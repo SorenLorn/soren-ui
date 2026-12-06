@@ -15,7 +15,7 @@ Soren UI 是一套自建组件库，并附带承载它的文档站点。所有�
 | **零配置注册** | 构建期用 `import.meta.glob` 扫描 `src/library/**`，放文件即出页面。 |
 | **可运行示例** | `examples/` 下每个文件都是一个真实可运行的 ES 模块，在独立舞台中渲染。 |
 | **源码查看** | 每个组件按文件生成 Tab（示例 → 组件 → 样式），带语法高亮与用法片段定位。 |
-| **一键复制** | 「复制用法」在示例无本地状态时复制 `import + JSX`，有 hook 时复制整份文件以保证可运行。 |
+| **一键复制** | 「复制用法」在示例无本地状态时复制 `import + JSX`，出现 hook（内置或自定义）时复制整份文件以保证可运行。 |
 | **API 表格** | `meta.js` 提供名称、描述、状态、`props` 与 `related`，渲染为带类型的属性表。 |
 | **即时搜索** | `Ctrl / ⌘ + K` 按名称、分类或描述筛选组件。 |
 | **深色优先** | 默认深色主题，可切换浅色；按 `D` / `T` 也可切换。 |
@@ -31,6 +31,7 @@ Soren UI 是一套自建组件库，并附带承载它的文档站点。所有�
 | 路由 | React Router DOM 6（SPA） |
 | 主题 | `next-themes` + 轻量 `ColorModeProvider` 包装 |
 | 图标 | `lucide-react` |
+| WebGL | `ogl`（背景特效） |
 | 字体 | Geist Sans / Geist Mono（通过 `geist` 包自托管） |
 
 ## 本地开发
@@ -52,8 +53,10 @@ src/
     categories.js               # 分类显示名 / 描述 / 排序
     registry.js                 # 自动注册（import.meta.glob）
     popularity.js               # 首页展示顺序权重（usage，倒序）
+    sources.js                  # 组件溯源登记：第三方来源与二次开发标识
     popular.js                  # 首页展示区使用的懒加载器
     usage.js                    # 提炼用法片段并生成复制文本
+    _shared/                    # 跨组件共享模块（如图片质感预设），`_` 开头目录不参与注册
     buttons/button/             # <分类>/<组件>/
       Button.jsx                # 组件源码（源码区主文件）
       Button.css                # 可选，样式文件（源码区可切换）
@@ -95,6 +98,8 @@ export default {
   status: 'stable',          // 'stable' | 'beta' | 'deprecated'
   since: '2026-11',
   related: ['inputs/text-input'],
+  // 可选：组件溯源，与 src/library/sources.js 逐项合并（meta 优先）
+  source: { url: 'https://reactbits.dev/components/holo-card', derived: true },
   // 可选：在组件页渲染为「交互说明」区块
   notes: [{ title: '功能名', text: '呈现形式、触发条件与联动关系。' }],
   props: [
@@ -125,6 +130,18 @@ export default function ButtonBasic() {
 
 示例必须默认导出 React 组件，并把 JSX 放在 `return ( … )` 之间——这段区间就是源码区高亮的范围，
 也是「复制用法」提取的内容。
+
+## 组件溯源
+
+部分组件来自 [React Bits](https://reactbits.dev/get-started/index) 或在其基础上二次开发，组件页右上角会给出溯源入口。
+
+- 统一登记在 `src/library/sources.js`，key 为 `<分类 slug>/<组件 slug>`，字段：
+  `name`（来源名，默认 React Bits）、`url`（来源页，必须是 http / https）、`derived`（是否二次开发）、`note`（可选，进入悬浮提示）。
+- 单个组件也可在 `meta.js` 里写 `source` 覆盖：两者逐项合并，`meta.source` 优先，便于个别组件换链接或补说明。
+- 仅登记过的组件会在示例舞台右上角渲染胶囊链接（`src/site/doc/ProvenanceLink.jsx`）；
+  未登记即视为自有组件，不显示任何来源标识。
+- 链接固定 `target="_blank"` + `rel="noopener noreferrer"`，可见文本写明「React Bits · 二次开发」，
+  `title` / `aria-label` 会补全「在新标签页查看来源页」，键盘可聚焦、点击区域不小于 26px。
 
 ## 新增组件
 
@@ -217,10 +234,23 @@ npx wrangler deploy
 | Segmented Controls | `Category` | iOS 风格毛玻璃分段控件，等分滑块、方向键切换、深浅色自适应 |
 | Buttons | `Button` | 四种变体、三种尺寸，支持图标、加载中与禁用状态 |
 | Buttons | `Icon Button` | 纯图标按钮，强制 label 保证无障碍名称，支持三种变体 |
+| Buttons | `Generate Button` | 深色胶囊按钮：悬停转紫色渐变，点击从落点扩散波纹，可开 WebAudio 合成音效 |
+| Buttons | `Jelly Button` | 毛玻璃果冻胶囊：悬停微放大，按下玻璃与文字分别压扁回弹，需要彩色背景 |
+| Buttons | `Radial Button` | 径向展开按钮：中心钮绽放四片花瓣入口，带指针磁吸、悬停推开与键盘开合 |
 | Cards | `Card` | 内容卡片容器，支持媒体区、标题、描述、页脚与可选 hover 抬升效果 |
 | Cards | `Metric Card` | 指标卡片：主数值 + 单位 + 环比涨跌徽标，TSX + Tailwind 实现 |
 | Cards | `Holo Card` | WebGL 全息镭射卡：12 种闪光花纹、指针倾斜、双面翻转与静态降级，另带换图 / 调光交互台 |
+| Cards | `Wisteria Folder` | 紫藤文件夹：夜色玻璃面板 + 程序化花序，扇形文件卡、拖入加文件、长按起风 |
 | Inputs | `Text Input` | 带标签、提示与错误状态的单行输入框，支持前后缀图标与三种尺寸 |
+| Inputs | `Emit Speed Control` | 出雾速度面板：4 档预设 + 连续滑杆，读数、节奏脉冲与打点音效反馈 |
+| Inputs | `Media Dock` | 受控媒体库面板：缩略图网格超出容量自动轮播，支持上传 / 删除 / 清空 |
+| Inputs | `Image Uploader` | 受控底图设置面板：点击 / 拖拽换图、尺寸滑杆与一键恢复默认 |
+| Backgrounds | `Smoke Field` | WebGL 体积烟雾：流体求解 + 近远双层视差，光标搅动与出雾速度可调 |
+| Backgrounds | `Galaxy` | 纯 WebGL2 星野：多层星点、闪烁与鼠标斥力，含入场动画与静态降级 |
+| Backgrounds | `Micro Slats` | 全息百叶窗：数千条灯条按噪声场起伏倾斜，4 套预设并响应光标 |
+| Backgrounds | `Halftone Reveal` | WebGL 半调印刷：网点 / 线条，单色 / 双色 / CMYK 分色，光标显现并留存轨迹 |
+| Galleries | `Drift Wall` | 无限透视图片墙：奇偶列反向漂移、悬停抬起，1:1 拖拽带回弹惯性 |
+| Galleries | `Sphere Gallery` | 3D 球面画廊：斐波那契布点、景深淡出/虚化、呼吸自转、拖拽与滚轮缩放 |
 
 ## 参与贡献
 

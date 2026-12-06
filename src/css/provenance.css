@@ -1,0 +1,100 @@
+/* ============================ 组件溯源入口 ============================
+   贴在示例舞台右上角的小胶囊：舞台固定深色，因此这里用固定的高对比配色，
+   不跟随浅色主题反色，避免在深色画布上出现“白底白字”。
+   位于 .sp-preview 的 padding 区域内，不覆盖组件本体。
+   -------------------------------------------------------------------- */
+.provenance {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 20px);
+  min-height: 26px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-full, 999px);
+  background: rgba(12, 12, 14, 0.62);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  backdrop-filter: blur(8px) saturate(1.2);
+  color: var(--text-secondary, #c9c9c9);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    color var(--transition-fast, 0.15s ease),
+    border-color var(--transition-fast, 0.15s ease),
+    background var(--transition-fast, 0.15s ease);
+}
+
+.provenance:hover {
+  color: var(--text-on-accent, #ffffff);
+  border-color: rgba(124, 92, 255, 0.55);
+  background: rgba(30, 24, 52, 0.86);
+}
+
+.provenance:focus-visible {
+  outline: 2px solid var(--color-primary, #7c5cff);
+  outline-offset: 2px;
+}
+
+/* 小圆点 = 「外部来源」的视觉标记 */
+.provenance__dot {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-primary, #7c5cff);
+  box-shadow: 0 0 0 2px rgba(124, 92, 255, 0.22);
+}
+
+.provenance__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.provenance__icon {
+  flex: 0 0 auto;
+  opacity: 0.7;
+  transition:
+    opacity var(--transition-fast, 0.15s ease),
+    transform var(--transition-fast, 0.15s ease);
+}
+
+.provenance:hover .provenance__icon {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
+/* 窄屏：贴边距离与内边距收紧，文本单行省略，点击区域高度保持不变 */
+@media (max-width: 640px) {
+  .provenance {
+    top: 8px;
+    right: 8px;
+    gap: 5px;
+    max-width: calc(100% - 16px);
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .provenance__text {
+    max-width: 42vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .provenance,
+  .provenance__icon {
+    transition: none;
+  }
+
+  .provenance:hover .provenance__icon {
+    transform: none;
+  }
+}

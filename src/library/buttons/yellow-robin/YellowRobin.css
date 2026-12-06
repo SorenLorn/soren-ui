@@ -1,0 +1,315 @@
+/* Yellow Robin：黑底黄描边 + 黄色偏移阴影，悬停抬起、按下压回阴影 */
+.yr-btn {
+  /* 公开变量：强调色 / 文案色 / 背景都可按需覆盖 */
+  --yr-accent: #ffff00;
+  --yr-bg: #000000;
+  --yr-fg: #ffffff;
+  --yr-edge: var(--yr-accent);
+  --yr-shadow: var(--yr-accent);
+  --yr-ring: var(--yr-accent);
+  --yr-spot-color: rgba(255, 255, 255, 0.22);
+  --yr-ripple-color: rgba(255, 255, 255, 0.35);
+  --yr-glow-color: color-mix(in srgb, var(--yr-edge) 40%, transparent);
+
+  /* 尺寸令牌与库内按钮统一：30 / 36 / 44px */
+  --yr-height: 36px;
+  --yr-padding: 16px;
+  --yr-font: 13.5px;
+  --yr-radius: 10px;
+  --yr-border: 2px;
+  --yr-offset: 4px;
+  --yr-offset-hover: 6px;
+  --yr-press: 4px;
+  --yr-glow-size: 0px;
+  --yr-tx: 0px;
+  --yr-ty: 0px;
+  --yr-x: 50%;
+  --yr-y: 50%;
+
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: var(--yr-height);
+  padding: 0 var(--yr-padding);
+  font-family: inherit;
+  font-size: var(--yr-font);
+  font-weight: var(--btn-weight, 600);
+  line-height: 1;
+  color: var(--yr-fg);
+  background-color: var(--yr-bg);
+  border: var(--yr-border) solid var(--yr-edge);
+  border-radius: var(--yr-radius);
+  box-shadow:
+    calc(var(--yr-offset) * -1) var(--yr-offset) 0 0 var(--yr-shadow),
+    0 0 0 var(--yr-glow-size) var(--yr-glow-color);
+  transform: translate(var(--yr-tx), var(--yr-ty));
+  transition:
+    transform 400ms cubic-bezier(0.68, -0.55, 0.265, 1.55),
+    box-shadow 400ms cubic-bezier(0.68, -0.55, 0.265, 1.55),
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease,
+    outline-offset 145ms ease;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+
+/* 指针高光：跟随鼠标位置，按帧写入 --yr-x / --yr-y */
+.yr-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--yr-x) var(--yr-y), var(--yr-spot-color) 0%, transparent 60%);
+  opacity: var(--yr-spot, 0);
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+
+/* 点击水波纹：从落点扩散，动画结束后由 React 移除节点 */
+.yr-btn__ripple {
+  position: absolute;
+  border-radius: 50%;
+  background-color: var(--yr-ripple-color);
+  transform: scale(0);
+  pointer-events: none;
+  animation: yr-ripple 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes yr-ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* 悬停 / 键盘焦点：向右上抬起，偏移阴影加深并带一圈柔光 */
+@media (hover: hover) {
+  .yr-btn:is(:hover, :focus-visible):not(:active):not(:disabled):not(.is-loading):not(.is-success) {
+    --yr-tx: 2px;
+    --yr-ty: -2px;
+    --yr-offset: var(--yr-offset-hover);
+    --yr-glow-size: 3px;
+  }
+}
+
+.yr-btn:focus-visible {
+  outline: 2px solid var(--yr-ring);
+  outline-offset: 4px;
+}
+
+.yr-btn:is(:active, .is-loading):focus-visible {
+  outline-offset: 2px;
+}
+
+/* 按下：按钮压向自己的阴影，阴影归零 */
+.yr-btn:active:not(:disabled):not(.is-loading):not(.is-success) {
+  --yr-tx: calc(var(--yr-press) * -1);
+  --yr-ty: var(--yr-press);
+  --yr-offset: 0px;
+  --yr-glow-size: 0px;
+  transition-duration: 120ms;
+}
+
+/* 文案与状态图层 */
+.yr-btn__label {
+  position: relative;
+  transition:
+    opacity 180ms ease,
+    scale 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.yr-btn__spinner,
+.yr-btn__check {
+  position: absolute;
+  opacity: 0;
+  scale: 0.4;
+  pointer-events: none;
+}
+
+.yr-btn__spinner {
+  width: 1.15em;
+  height: 1.15em;
+  border: 2px solid color-mix(in srgb, var(--yr-fg) 28%, transparent);
+  border-top-color: var(--yr-fg);
+  border-radius: 50%;
+  animation: yr-spin 700ms linear infinite;
+  animation-play-state: paused;
+  transition:
+    opacity 180ms ease,
+    scale 240ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes yr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.yr-btn__check {
+  width: 1.4em;
+  height: 1.4em;
+  fill: none;
+  stroke: var(--yr-fg);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    opacity 180ms ease,
+    scale 260ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.yr-btn__check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 320ms cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+
+/* 仅供辅助技术读取的状态播报 */
+.yr-btn__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- 状态：加载 ---------- */
+.yr-btn.is-loading {
+  --yr-offset: 0px;
+  --yr-glow-size: 0px;
+  --yr-tx: 0px;
+  --yr-ty: 0px;
+  cursor: progress;
+}
+
+.yr-btn.is-loading .yr-btn__label {
+  opacity: 0;
+  scale: 0.9;
+}
+
+.yr-btn.is-loading .yr-btn__spinner {
+  opacity: 1;
+  scale: 1;
+  animation-play-state: running;
+}
+
+/* ---------- 状态：成功（反色成印章） ---------- */
+.yr-btn.is-success {
+  --yr-bg: var(--yr-accent);
+  --yr-fg: #000000;
+  --yr-edge: #000000;
+  --yr-shadow: #000000;
+  --yr-spot-color: rgba(255, 255, 255, 0.45);
+  --yr-ripple-color: rgba(0, 0, 0, 0.18);
+  --yr-offset: 0px;
+  --yr-glow-size: 0px;
+}
+
+.yr-btn.is-success .yr-btn__label {
+  opacity: 0;
+  scale: 0.9;
+}
+
+.yr-btn.is-success .yr-btn__check {
+  opacity: 1;
+  scale: 1;
+}
+
+.yr-btn.is-success .yr-btn__check path {
+  stroke-dashoffset: 0;
+}
+
+/* ---------- 状态：禁用 ---------- */
+.yr-btn:disabled,
+.yr-btn[aria-disabled='true'] {
+  --yr-bg: #3a3a3a;
+  --yr-fg: #cfcfcf;
+  --yr-edge: color-mix(in srgb, var(--yr-accent) 45%, #3a3a3a);
+  --yr-shadow: transparent;
+  --yr-offset: 0px;
+  --yr-glow-size: 0px;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ---------- 变体 ---------- */
+.yr-btn--invert {
+  --yr-bg: var(--yr-accent);
+  --yr-fg: #000000;
+  --yr-edge: #000000;
+  --yr-shadow: #000000;
+  --yr-spot-color: rgba(255, 255, 255, 0.45);
+  --yr-ripple-color: rgba(0, 0, 0, 0.18);
+}
+
+.yr-btn--outline {
+  --yr-bg: transparent;
+  --yr-fg: #ededed;
+  --yr-edge: var(--yr-accent);
+  --yr-shadow: var(--yr-accent);
+  --yr-spot-color: color-mix(in srgb, var(--yr-accent) 22%, transparent);
+  --yr-ripple-color: color-mix(in srgb, var(--yr-accent) 30%, transparent);
+}
+
+/* ---------- 尺寸 ---------- */
+.yr-btn--sm {
+  --yr-height: 30px;
+  --yr-padding: 12px;
+  --yr-font: 12.5px;
+  --yr-radius: 8px;
+  --yr-offset: 3px;
+  --yr-offset-hover: 5px;
+  --yr-press: 3px;
+}
+
+.yr-btn--lg {
+  --yr-height: 44px;
+  --yr-padding: 20px;
+  --yr-font: 14.5px;
+  --yr-radius: 12px;
+  --yr-offset: 5px;
+  --yr-offset-hover: 7px;
+  --yr-press: 5px;
+}
+
+/* ---------- 减少动态效果 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .yr-btn {
+    transition-duration: 1ms;
+  }
+
+  .yr-btn::before,
+  .yr-btn__ripple {
+    display: none;
+  }
+
+  .yr-btn__label,
+  .yr-btn__spinner,
+  .yr-btn__check,
+  .yr-btn__check path {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+
+  /* 旋转改为低运动的明暗脉动 */
+  .yr-btn.is-loading .yr-btn__spinner {
+    animation: yr-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes yr-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

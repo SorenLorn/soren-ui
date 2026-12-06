@@ -1,0 +1,139 @@
+.gbtn {
+  /* 阴影色与渐变都靠变量，深色页面下阴影自动加深 */
+  --gbtn-shadow-rgb: 28, 26, 28;
+  --gbtn-ink: #aaaaaa;
+  --gbtn-from: #a47cf3;
+  --gbtn-to: #683fea;
+
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 15em;
+  height: 5em;
+  padding: 0;
+  border: none;
+  border-radius: 3em;
+  background: #1c1a1c;
+  color: var(--gbtn-ink);
+  font-family: inherit;
+  /* 固定 16px 作为 em 基准：整颗按钮可用 font-size 等比缩放 */
+  font-size: 16px;
+  cursor: pointer;
+  /* em 单位让阴影随按钮尺寸等比缩放 */
+  box-shadow:
+    0 0.1em 0.25em rgba(var(--gbtn-shadow-rgb), 0.16),
+    0 0.3em 0.6em rgba(var(--gbtn-shadow-rgb), 0.12);
+  transform: translateY(0);
+  transition:
+    background 450ms ease-in-out,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.gbtn__icon {
+  display: inline-flex;
+  color: var(--gbtn-ink);
+  transition: color 800ms ease, transform 800ms ease;
+}
+
+.gbtn__icon svg {
+  display: block;
+}
+
+.gbtn__label {
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--gbtn-ink);
+  transition: color 450ms ease-in-out;
+}
+
+/* 悬停 / 键盘焦点：紫色渐变 + 外发光 + 浮起 */
+.gbtn:not(:disabled):hover,
+.gbtn:not(:disabled):focus-visible {
+  background: linear-gradient(0deg, var(--gbtn-from), var(--gbtn-to));
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.4),
+    inset 0 -4px 0 0 rgba(0, 0, 0, 0.2),
+    0 0 0 4px rgba(255, 255, 255, 0.2),
+    0 0 180px 0 #9917ff,
+    0 0.45em 0.9em rgba(var(--gbtn-shadow-rgb), 0.28),
+    0 0.8em 1.6em rgba(var(--gbtn-shadow-rgb), 0.2);
+  transform: translateY(-2px);
+}
+
+.gbtn:not(:disabled):focus-visible {
+  outline: 2px solid var(--gbtn-to);
+  outline-offset: 3px;
+}
+
+.gbtn:not(:disabled):hover .gbtn__label,
+.gbtn:not(:disabled):focus-visible .gbtn__label {
+  color: #fff;
+}
+
+.gbtn:not(:disabled):hover .gbtn__icon,
+.gbtn:not(:disabled):focus-visible .gbtn__icon {
+  color: #fff;
+  transform: scale(1.2);
+}
+
+/* 按下：收掉外发光与大部分偏移，模拟压进纸面 */
+.gbtn:not(:disabled):active {
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.3),
+    inset 0 -2px 0 0 rgba(0, 0, 0, 0.25),
+    0 0 0 4px rgba(255, 255, 255, 0.15),
+    0 0.05em 0.15em rgba(var(--gbtn-shadow-rgb), 0.18);
+  transform: translateY(1px);
+}
+
+.gbtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  box-shadow: 0 0.05em 0.15em rgba(var(--gbtn-shadow-rgb), 0.1);
+  transform: none;
+}
+
+/* 点击波纹：由落点向外扩散，动画结束后由 React 移除节点 */
+.gbtn__ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transform: scale(0);
+  animation: gbtn-ripple 0.5s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes gbtn-ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .gbtn {
+    --gbtn-shadow-rgb: 0, 0, 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gbtn,
+  .gbtn__icon,
+  .gbtn__label {
+    transition: none;
+  }
+
+  .gbtn:not(:disabled):hover,
+  .gbtn:not(:disabled):focus-visible,
+  .gbtn:not(:disabled):active {
+    transform: none;
+  }
+
+  .gbtn__ripple {
+    animation-duration: 0.01ms;
+  }
+}

@@ -1,4 +1,6 @@
 import { CATEGORY_META } from './categories';
+// 这里的 SOURCES 是源码 glob，避免与来源登记表重名
+import { DEFAULT_SOURCE_NAME, SOURCES as SOURCE_ORIGIN } from './sources';
 import { buildUsage, extractSnippet } from './usage';
 
 /**
@@ -9,7 +11,9 @@ import { buildUsage, extractSnippet } from './usage';
  *   Foo.css            可选，样式文件一并进入 Code Tab
  *   examples/*.jsx     可运行示例：一个文件 = 一个示例 = 一段可复制的源码
  *   preview.jsx        可选，首页缩略展示（只渲染组件本体）
- *   meta.js            可选，{ name, description, status, since, props, related }
+ *   meta.js            可选，{ name, description, status, since, props, related, source }
+ *
+ * 溯源：第三方来源登记在 src/library/sources.js，组件 meta.source 可逐项覆盖。
  *
  * 约定：`_` 或 `.` 开头的目录/文件不注册（内部部件放这里）。
  */
@@ -54,6 +58,32 @@ const pickModule = (modules, prefix) => {
 
 const isIgnored = segment => !segment || segment.startsWith('_') || segment.startsWith('.');
 
+/* ------------------------------------------------------------------
+   溯源信息：sources.js 提供默认值，组件 meta.js 的 source 逐项覆盖
+   ------------------------------------------------------------------ */
+const EXTERNAL_URL_RE = /^https?:\/\//i;
+
+const mergeSourceFields = (base, override) => {
+  const merged = { ...base };
+  if (!override || typeof override !== 'object') return merged;
+  for (const [field, value] of Object.entries(override)) {
+    if (value === undefined || value === null || value === '') continue;
+    merged[field] = value;
+  }
+  return merged;
+};
+
+/** 链接必须是合法外链，否则视为未配置（宁可不展示，也不给死链） */
+const toSource = raw => {
+  if (!raw || typeof raw !== 'object') return null;
+  const url = typeof raw.url === 'string' ? raw.url.trim() : '';
+  if (!EXTERNAL_URL_RE.test(url)) return null;
+  const name = typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : DEFAULT_SOURCE_NAME;
+  const note = typeof raw.note === 'string' ? raw.note.trim() : '';
+  return { name, url, derived: raw.derived === true, note };
+};
+
+
 function parseSourcePath(path) {
   const [category, component, file] = path.replace(/^\.\//, '').split('/');
   return { category, component, file };
@@ -89,6 +119,8 @@ function buildComponentMap() {
     entry.props = Array.isArray(meta.props) ? meta.props : [];
     entry.related = Array.isArray(meta.related) ? meta.related : [];
     entry.notes = Array.isArray(meta.notes) ? meta.notes.filter(note => note && note.title && note.text) : [];
+    // 来源登记在 sources.js；单个组件可用 meta.source 覆盖（字段级合并）
+    entry.source = toSource(mergeSourceFields(SOURCE_ORIGIN[`${entry.categorySlug}/${entry.slug}`], meta.source));
     entry.load = pickModule(DEMOS, `./${entry.categorySlug}/${entry.slug}/demo`);
     entry.preview = pickModule(PREVIEWS, `./${entry.categorySlug}/${entry.slug}/preview`);
     entry.examples = [];

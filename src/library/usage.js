@@ -6,7 +6,8 @@
  *     · 有 hook / 取不到片段 → 回退整份示例文件（保证可运行）
  */
 const IMPORT_RE = /^[ \t]*import[\s\S]*?;[ \t]*$/gm;
-const HOOK_RE = /\buse(?:State|Reducer|Effect|Ref|Memo|Callback|Id)\s*\(/;
+/** 内置 hook 与自定义 hook（如 useImageLibrary）都要命中，否则片段会漏掉 hook 调用 */
+const HOOK_RE = /\buse[A-Z]\w*\s*[<(]/;
 
 const lineOf = (code, index) => code.slice(0, index).split('\n').length;
 

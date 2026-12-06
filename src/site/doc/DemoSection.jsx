@@ -1,8 +1,9 @@
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { Code2, RotateCcw } from 'lucide-react';
 import CopyButton from '../CopyButton';
+import ProvenanceLink from './ProvenanceLink';
 
-function DemoCard({ id, title, load, usage, range, sourceFile, onShowSource }) {
+function DemoCard({ id, title, load, usage, range, sourceFile, source, onShowSource }) {
   const [nonce, setNonce] = useState(0);
   const Preview = useMemo(() => (load ? lazy(load) : null), [load]);
 
@@ -31,6 +32,7 @@ function DemoCard({ id, title, load, usage, range, sourceFile, onShowSource }) {
       </div>
 
       <div className="sp-preview sp-preview--demo">
+        <ProvenanceLink source={source} />
         <div className="sp-preview-inner">
           <Suspense fallback={null}>
             <Preview key={nonce} />
@@ -44,8 +46,15 @@ function DemoCard({ id, title, load, usage, range, sourceFile, onShowSource }) {
 /**
  * @param {{ slug: string, name: string, load: Function, usage: object, snippet: object|null }[]} examples
  * @param {Function|null} fallback 无 examples 时退回 demo.jsx
+ * @param {{ name: string, url: string, derived: boolean, note?: string }|null} source 组件来源，null 时不显示溯源入口
  */
-export default function DemoSection({ examples = [], fallback = null, fallbackTitle = 'Basic', onShowSource }) {
+export default function DemoSection({
+  examples = [],
+  fallback = null,
+  fallbackTitle = 'Basic',
+  source = null,
+  onShowSource
+}) {
   if (examples.length === 0 && !fallback) {
     return (
       <p className="doc-empty">
@@ -65,11 +74,14 @@ export default function DemoSection({ examples = [], fallback = null, fallbackTi
           usage={example.usage}
           range={example.range}
           sourceFile={example.file}
+          source={source}
           onShowSource={onShowSource}
         />
       ))}
 
-      {examples.length === 0 && fallback && <DemoCard title={fallbackTitle} load={fallback} />}
+      {examples.length === 0 && fallback && (
+        <DemoCard title={fallbackTitle} load={fallback} source={source} />
+      )}
     </div>
   );
 }

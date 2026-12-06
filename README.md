@@ -18,7 +18,7 @@ the source viewer and the copy buttons without touching any manifest.
 | **Zero-config registry** | `import.meta.glob` scans `src/library/**` at build time. Add files, get a page. |
 | **Live examples** | Every example under `examples/` is a real, runnable ES module rendered in an isolated stage. |
 | **Source viewer** | File tabs per component (examples → component → styles) with syntax highlighting and usage-snippet focus. |
-| **Copy to clipboard** | "Copy usage" copies `imports + JSX` for stateless examples and the whole file when local state is involved. |
+| **Copy to clipboard** | "Copy usage" copies `imports + JSX` for stateless examples and the whole file as soon as a hook (built-in or custom) is involved. |
 | **API tables** | `meta.js` supplies name, description, status, `props` and `related`, rendered as a typed prop table. |
 | **Instant search** | Filter components by name, category or description with `Ctrl / ⌘ + K`. |
 | **Dark first** | Dark theme by default, light theme available; toggle with the navbar button or press `D` / `T`. |
@@ -34,6 +34,7 @@ the source viewer and the copy buttons without touching any manifest.
 | Routing | React Router DOM 6 (SPA) |
 | Theming | `next-themes` via a thin `ColorModeProvider` wrapper |
 | Icons | `lucide-react` |
+| WebGL | `ogl` (background effects) |
 | Typeface | Geist Sans / Geist Mono (self-hosted via the `geist` package) |
 
 ## Quick Start
@@ -55,8 +56,10 @@ src/
     categories.js               # category display name / description / order
     registry.js                 # automatic registration (import.meta.glob)
     popularity.js               # homepage showcase order (weight = "usage", descending)
+    sources.js                  # component provenance registry (third-party origin / derived work)
     popular.js                  # lazy loader used by the homepage showcase
     usage.js                    # extracts the usage snippet + builds copy text
+    _shared/                    # shared modules (e.g. texture presets); `_`-prefixed dirs are not registered
     buttons/button/             # <category>/<component>/
       Button.jsx                # component source (primary tab in the code viewer)
       Button.css                # optional styles (extra tab in the code viewer)
@@ -99,6 +102,8 @@ export default {
   status: 'stable',          // 'stable' | 'beta' | 'deprecated'
   since: '2026-11',
   related: ['inputs/text-input'],
+  // optional: provenance, merged field-by-field with src/library/sources.js (meta wins)
+  source: { url: 'https://reactbits.dev/components/holo-card', derived: true },
   // optional: rendered as an "Interactions" block on the component page
   notes: [{ title: 'Copy', text: 'What it does, when it triggers, and how it links to other controls.' }],
   props: [
@@ -129,6 +134,22 @@ export default function ButtonBasic() {
 
 The example must export a default React component and return its JSX inside `return ( … )` —
 that range is what the source viewer highlights and what "Copy usage" extracts.
+
+## Component Provenance
+
+Some components come from [React Bits](https://reactbits.dev/get-started/index) or are reworked from it, so the
+component page shows a source link in the top-right corner of the demo stage.
+
+- Register them in `src/library/sources.js`, keyed by `<category slug>/<component slug>`:
+  `name` (defaults to React Bits), `url` (must be http / https), `derived` (reworked or not) and an optional `note`
+  that is appended to the tooltip.
+- A component can also declare `source` in its own `meta.js`. Fields are merged one by one and `meta.source` wins,
+  which makes per-component overrides cheap.
+- Only registered components render the pill (`src/site/doc/ProvenanceLink.jsx`); anything unregistered counts as a
+  first-party component and shows no origin marker at all.
+- The link is always `target="_blank"` with `rel="noopener noreferrer"`, its visible text spells out
+  "React Bits · Derived", and `title` / `aria-label` add the "opens the source page in a new tab" wording. It is
+  keyboard focusable and keeps a click target of at least 26px.
 
 ## Adding a Component
 
@@ -223,10 +244,23 @@ Because routing is client-side, configure the host to rewrite unknown paths to `
 | Segmented Controls | `Category` | iOS-style frosted segmented control with equal-width thumb, arrow-key navigation and light/dark adaptation |
 | Buttons | `Button` | Four variants, three sizes, icons, loading and disabled states |
 | Buttons | `Icon Button` | Icon-only button with a required accessible label, three variants |
+| Buttons | `Generate Button` | Dark pill that turns into a purple gradient on hover, click ripples from the pointer and optional WebAudio blips |
+| Buttons | `Jelly Button` | Liquid-glass capsule: hover scale and a squashed-on-press jelly rebound, glass needs a colorful backdrop |
+| Buttons | `Radial Button` | Core button blooming into four petal actions, with pointer magnetism, hover push-away and keyboard open/close |
 | Cards | `Card` | Content container with media, title, description, footer and optional hover lift |
 | Cards | `Metric Card` | Metric value + unit + delta badge, built with TSX and Tailwind |
 | Cards | `Holo Card` | WebGL holographic foil card: 12 presets, pointer tilt, flip support, a static fallback and an in-page playground for swapping images and tuning the foil |
+| Cards | `Wisteria Folder` | Night-glass folder scene: procedural wisteria clusters, fanned file cards, drop-to-add files and long-press wind |
 | Inputs | `Text Input` | Single-line input with label, hint, error state and affix icons |
+| Inputs | `Emit Speed Control` | Emission-rate panel: four presets plus a continuous slider, with readout, pulse and tick feedback |
+| Inputs | `Media Dock` | Controlled media library panel: thumbnail grid that turns into a marquee, with add, remove and clear |
+| Inputs | `Image Uploader` | Controlled base-image panel: click or drop to replace, scale slider and one-click reset |
+| Backgrounds | `Smoke Field` | WebGL volumetric smoke: fluid solver, two parallax layers, cursor stirring and adjustable emission |
+| Backgrounds | `Galaxy` | Pure WebGL2 starfield: layered stars, twinkle, mouse repulsion, intro animation and a static fallback |
+| Backgrounds | `Micro Slats` | Holographic louver field: thousands of slats driven by a noise field, four presets, cursor swirl |
+| Backgrounds | `Halftone Reveal` | WebGL halftone print: dots or lines, mono / duotone / CMYK separation, cursor reveal with lingering trail |
+| Galleries | `Drift Wall` | Endless perspective image wall with counter-drifting columns, hover lift and 1:1 vertical drag with inertia |
+| Galleries | `Sphere Gallery` | 3D sphere gallery: fibonacci distribution, depth fade/blur, breathing rotation, drag and wheel zoom |
 
 ## Contributing
 

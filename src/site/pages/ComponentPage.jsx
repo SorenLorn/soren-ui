@@ -171,7 +171,12 @@ export default function ComponentPage() {
           <h2 className="doc-section-title" id="doc-examples">
             示例
           </h2>
-          <DemoSection examples={component.examples} fallback={fallbackDemo} onShowSource={showSource} />
+          <DemoSection
+            examples={component.examples}
+            fallback={fallbackDemo}
+            source={component.source}
+            onShowSource={showSource}
+          />
         </section>
 
         {component.notes?.length > 0 && (

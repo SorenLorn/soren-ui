@@ -1,0 +1,102 @@
+/*
+ * SphereGallery 表现层
+ * 只负责容器、卡片与图片的静态样式：
+ * 位移/缩放/透明度/层叠顺序全部由运动引擎在运行时写入内联样式。
+ */
+
+.sphere-gallery {
+  --sg-item-w: 168px;
+  --sg-item-h: 118px;
+  --sg-radius: 14px;
+  /*
+   * 光栅倍率：由运动引擎根据当前缩放动态写入。
+   * 放大时元素真实宽度变大（像素更多），配合 transform 反向缩小，
+   * 显示尺寸不变但采样像素翻倍，因此放大后依然清晰。
+   */
+  --sg-raster: 1;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.sphere-gallery.is-dragging {
+  cursor: grabbing;
+}
+
+.sphere-gallery__item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--sg-item-w) * var(--sg-raster, 1));
+  height: calc(var(--sg-item-h) * var(--sg-raster, 1));
+  margin-top: calc(var(--sg-item-h) * var(--sg-raster, 1) * -0.5);
+  margin-left: calc(var(--sg-item-w) * var(--sg-raster, 1) * -0.5);
+
+  /* 首帧由 JS 写入真实变换，这里先隐藏避免闪现在中心 */
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.6);
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  /* 隔离布局与样式计算，减少整墙重算范围 */
+  contain: layout style;
+}
+
+.sphere-gallery__card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  /* 玻璃描边随光栅倍率同步缩放，视觉粗细保持一致 */
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: calc(var(--sg-radius) * var(--sg-raster, 1));
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow:
+    0 22px 50px -24px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sphere-gallery__card:focus-visible {
+  outline: 2px solid #f5f5f7;
+  outline-offset: 3px;
+}
+
+.sphere-gallery__card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  /* 质感预设只做 GPU filter，不改像素、不重排 */
+  filter: var(--sg-grade-filter, none);
+}
+
+/* 色调叠加层：混合模式 + 固定透明度，切风格时只改一个变量 */
+.sphere-gallery__card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--sg-grade-tint, transparent);
+  mix-blend-mode: var(--sg-grade-blend, normal);
+  opacity: var(--sg-grade-opacity, 0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sphere-gallery {
+    cursor: default;
+  }
+}

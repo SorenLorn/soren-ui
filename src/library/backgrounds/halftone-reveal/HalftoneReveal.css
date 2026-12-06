@@ -1,0 +1,29 @@
+.halftone-reveal {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  /* 画布是 WebGL 上屏的，这里只负责给父级一个稳定的定位盒子 */
+  isolation: isolate;
+}
+
+.halftone-reveal__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.halftone-reveal.is-draggable {
+  cursor: grab;
+  /* 接管手势：移动端拖拽底图时页面不跟着滚 */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.halftone-reveal.is-draggable.is-dragging {
+  cursor: grabbing;
+}

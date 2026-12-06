@@ -1071,6 +1071,7 @@ ol {
 
 /* 预览画布固定深色：组件本身按深色设计，切换浅色主题时不至于错位 */
 .sp-preview {
+  position: relative; /* 溯源入口（.provenance）以此为定位基准 */
   display: grid;
   place-items: center;
   min-height: 320px;
@@ -1391,6 +1392,8 @@ ol {
 /* 示例卡 */
 .demo-stack {
   display: grid;
+  /* minmax(0, 1fr)：示例内容再宽也只占容器宽度，避免窄屏被撑出横向滚动 */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--grid-gap);
 }
 

@@ -24,5 +24,15 @@ export const CATEGORY_META = [
     slug: 'inputs',
     name: 'Inputs',
     description: '表单输入与基础字段控件。'
+  },
+  {
+    slug: 'backgrounds',
+    name: 'Backgrounds',
+    description: '全屏背景与氛围特效，WebGL 实时渲染。'
+  },
+  {
+    slug: 'galleries',
+    name: 'Galleries',
+    description: '图片墙与画廊：透视排列、球面布点与手势交互。'
   }
 ];
