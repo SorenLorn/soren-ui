@@ -75,8 +75,17 @@ export default function HomePage() {
                   <ul className="sh-rail-sub">
                     {category.components.map(component => (
                       <li key={component.slug}>
-                        <Link className="sh-rail-link" to={component.path}>
-                          {component.name}
+                        <Link
+                          className="sh-rail-link"
+                          to={component.path}
+                          title={component.number ? `${component.number} · ${component.name}` : component.name}
+                        >
+                          <span className="sh-rail-comp">{component.name}</span>
+                          {component.number && (
+                            <span className="sh-rail-no" aria-hidden="true">
+                              {component.number}
+                            </span>
+                          )}
                         </Link>
                       </li>
                     ))}

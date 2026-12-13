@@ -11,7 +11,7 @@ export default function DocsPage() {
           <header className="sn-head">
             <p className="sn-eyebrow">Docs</p>
             <h1 className="sn-title">{SITE.name} 使用说明</h1>
-            <p className="sn-desc">组件全部自建，按目录约定放文件即可自动出现在站点里。</p>
+            <p className="sn-desc">组件按目录约定自动注册；部分来自 React Bits / LeiBox，组件页右上角保留溯源入口。</p>
           </header>
 
           <section className="sd-section">
@@ -56,6 +56,10 @@ export default function DocsPage() {
                 <code className="sd-inline-code">src/library/popularity.js</code> 里补一条{' '}
                 <code className="sd-inline-code">usage</code>（决定首页排序）。
               </li>
+              <li>
+                在 <code className="sd-inline-code">src/library/numbers.js</code> 里取该分类下一个空号登记编号，然后运行{' '}
+                <code className="sd-inline-code">npm run check:numbers</code> 校验。
+              </li>
             </ul>
           </section>
 
@@ -77,10 +81,33 @@ export default function DocsPage() {
           </section>
 
           <section className="sd-section">
+            <h2 className="sd-h2">组件编号</h2>
+            <p className="sd-p">
+              每个组件都有唯一编号：<span className="sd-inline-code">分类前缀 + 三位序号</span>，例如{' '}
+              <span className="sd-inline-code">CRD-008</span>。编号集中登记在{' '}
+              <code className="sd-inline-code">src/library/numbers.js</code>，详情页标题、分类卡片、侧栏与搜索结果都会标注。
+            </p>
+            <ul className="sd-list">
+              <li>
+                前缀按分类固定：SCG / BTN / CRD / INP / BGD / GAL / OVL / FBK / TRN / TXT / EFX / EDT，每个分类独立占用
+                001–999，互不冲突。
+              </li>
+              <li>
+                初始编号按分类内显示名排序；之后只追加——新增组件取该分类下一个空号，不重排、不复用；删除组件后编号作废并保留空位。
+              </li>
+              <li>改名或迁移目录不影响编号；新增分类时先在 NUMBER_PREFIX 中补一个 3 字母前缀，再从 001 起编号。</li>
+              <li>
+                提交前运行 <code className="sd-inline-code">npm run check:numbers</code>，会校验覆盖、重复、前缀格式与序号越界。
+              </li>
+            </ul>
+          </section>
+
+          <section className="sd-section">
             <h2 className="sd-h2">命令与快捷键</h2>
-            <pre className="sd-code">{`npm run dev      # 本地开发
-npm run build    # 生产构建
-npm run preview  # 预览构建产物`}</pre>
+            <pre className="sd-code">{`npm run dev            # 本地开发
+npm run build          # 生产构建
+npm run preview        # 预览构建产物
+npm run check:numbers  # 校验组件编号`}</pre>
             <ul className="sd-list">
               <li>
                 <code className="sd-inline-code">Ctrl / ⌘ + K</code>：打开全局搜索（↑↓ 选择，Enter 打开，Esc 关闭）

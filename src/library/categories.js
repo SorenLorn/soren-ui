@@ -34,5 +34,35 @@ export const CATEGORY_META = [
     slug: 'galleries',
     name: 'Galleries',
     description: '图片墙与画廊：透视排列、球面布点与手势交互。'
+  },
+  {
+    slug: 'overlays',
+    name: 'Overlays',
+    description: '菜单、浮层、对话框与通知的展开收起。'
+  },
+  {
+    slug: 'feedback',
+    name: 'Feedback',
+    description: '加载、思考与语音等状态反馈动效。'
+  },
+  {
+    slug: 'transitions',
+    name: 'Transitions',
+    description: '页面与视图之间的揭示、燃烧与形变转场。'
+  },
+  {
+    slug: 'text',
+    name: 'Text',
+    description: '选区、词组与文字样式的交互效果。'
+  },
+  {
+    slug: 'effects',
+    name: 'Effects',
+    description: '描边、金属与透镜类叠加效果。'
+  },
+  {
+    slug: 'editing',
+    name: 'Editing',
+    description: '拖拽、缩放与画布编辑类工具。'
   }
 ];

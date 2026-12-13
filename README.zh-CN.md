@@ -54,9 +54,10 @@ src/
     registry.js                 # 自动注册（import.meta.glob）
     popularity.js               # 首页展示顺序权重（usage，倒序）
     sources.js                  # 组件溯源登记：第三方来源与二次开发标识
+    numbers.js                  # 组件编号登记：分类前缀 + 三位序号
     popular.js                  # 首页展示区使用的懒加载器
     usage.js                    # 提炼用法片段并生成复制文本
-    _shared/                    # 跨组件共享模块（如图片质感预设），`_` 开头目录不参与注册
+    _shared/                    # 跨组件共享模块（图片质感预设、液态玻璃实现），`_` 开头目录不参与注册
     buttons/button/             # <分类>/<组件>/
       Button.jsx                # 组件源码（源码区主文件）
       Button.css                # 可选，样式文件（源码区可切换）
@@ -70,6 +71,8 @@ src/
   theme/color-mode.jsx          # 主题 Provider（默认深色）
   css/                          # 设计令牌（variables.css）+ 站点样式（soren.css）
   assets/                       # 字体、图标
+public/
+  leibox/                       # LeiBox 组件的压缩海报，用作首页缩略图
 ```
 
 ## 组件目录说明
@@ -133,15 +136,54 @@ export default function ButtonBasic() {
 
 ## 组件溯源
 
-部分组件来自 [React Bits](https://reactbits.dev/get-started/index) 或在其基础上二次开发，组件页右上角会给出溯源入口。
+部分组件来自 [React Bits](https://reactbits.dev/get-started/index) 或 [LeiBox](https://leibox.pantoria.cn/)，
+或在其基础上二次开发，组件页右上角会给出溯源入口。
 
 - 统一登记在 `src/library/sources.js`，key 为 `<分类 slug>/<组件 slug>`，字段：
-  `name`（来源名，默认 React Bits）、`url`（来源页，必须是 http / https）、`derived`（是否二次开发）、`note`（可选，进入悬浮提示）。
+  `name`（来源名，默认 React Bits；LeiBox 组件写 `LeiBox`）、`url`（来源页，必须是 http / https）、
+  `derived`（是否二次开发）、`note`（可选，进入悬浮提示）。
 - 单个组件也可在 `meta.js` 里写 `source` 覆盖：两者逐项合并，`meta.source` 优先，便于个别组件换链接或补说明。
 - 仅登记过的组件会在示例舞台右上角渲染胶囊链接（`src/site/doc/ProvenanceLink.jsx`）；
   未登记即视为自有组件，不显示任何来源标识。
-- 链接固定 `target="_blank"` + `rel="noopener noreferrer"`，可见文本写明「React Bits · 二次开发」，
+- 链接固定 `target="_blank"` + `rel="noopener noreferrer"`，可见文本写明「来源 · 二次开发 / 源自」，
   `title` / `aria-label` 会补全「在新标签页查看来源页」，键盘可聚焦、点击区域不小于 26px。
+
+## LeiBox 组件导入
+
+来自 [LeiBox](https://leibox.pantoria.cn/) 的 98 个组件沿用 `<分类>/<组件>/` 目录规范，
+并在 `sources.js` 中登记 `name: 'LeiBox'` 与各自的文档页地址。
+
+- 每个目录保留上游发布的文件：`<Name>.tsx`、`<Name>Engine.js`、`<Name>Engine.d.ts` 与一份 `motion-runtime.ts`；
+  engine 挂载到 Shadow DOM 舞台，组件自身即自包含。
+- `examples/basic.tsx` 会给组件套一个 `Stage`：桌面端按 1200px 设计稿布好再等比缩到容器宽度，
+  窄视口则退回真实宽度，避免固定像素画布被挤压。
+- 22 个液态玻璃组件共用 `src/library/_shared/liquid-glass/` 一份实现，组件目录只保留
+  `Entry.tsx`、`meta.js`、`preview.tsx` 与 `examples/basic.tsx`。
+- 首页与分类页缩略图使用 `public/leibox/<slug>.webp` 压缩海报，避免同时挂载几十个 Canvas / WebGL；
+  详情页仍然运行真实组件。
+- `motion-runtime.ts` 在每个目录中完全相同，已在 `registry.js` 的 `SKIP_FILES` 中跳过，不重复进入源码区；
+  把组件复制出去时请从组件目录取用。
+- 两个包（`otp-verification`、`share-invite`）引用了上游未随包发布的内部模块，另有十个页面级特效
+  （`ascii-object`、`asciify`、`frost`、`glass`、`glass-object`、`glyph-rain`、`liquid-object`、
+  `orbit-not-found`、`particle-object`、`particle-scroll`）没有独立的 React 源码包，因此未导入。
+- 新增依赖：`gsap`、`three`、`@base-ui/react`、`@ui-sdk/react`、`@hugeicons/*`、`@radix-ui/react-slider`、
+  `@fortawesome/*`、`border-beam`、`bot-avatars`、`thinking-orbs`、`voice-glow`、`metal-fx`、
+  `react-circular-progressbar`、`clsx`、`tailwind-merge`；npm 别名把 `deep-agent-base-ui` 指向 `@base-ui/react`、
+  `deep-agent-lucide` 指向 `lucide-react`、`hanging-gallery-three` 指向 `three`。
+
+
+## 组件编号
+
+每个组件都有稳定且唯一的编号：**分类前缀 + 三位序号**，例如 `CRD-008`。唯一来源是
+`src/library/numbers.js`；编号会显示在组件页标题、分类卡片、侧栏、搜索结果、相关组件与上下篇导航中。
+
+- 前缀固定为 SCG、BTN、CRD、INP、BGD、GAL、OVL、FBK、TRN、TXT、EFX、EDT；每个分类独立占用 `001–999`，
+  跨分类不会冲突。
+- 初始编号按分类内显示名排序；之后只追加：新增组件取该分类下一个空号，**不重排、不复用**；
+  删除组件后编号作废并保留空位。
+- 改名或迁移目录不影响编号；新增分类时先在 `NUMBER_PREFIX` 补一个 3 字母前缀，再从 001 起编号。
+- `npm run check:numbers` 会按磁盘目录校验覆盖、重复、前缀格式与 `001–999` 范围；开发态注册表也会在编号
+  缺失或重复时给出警告。
 
 ## 新增组件
 
@@ -150,6 +192,7 @@ export default function ButtonBasic() {
 3. 在 `examples/` 下为每个文件放一个可运行示例，一个文件即一个示例与一段源码。
 4. 用 `meta.js` 覆盖显示名称、描述、API 表格与相关组件。
 5. （可选）加 `preview.jsx` 并在 `src/library/popularity.js` 补一条权重，让组件出现在首页展示区。
+6. 在 `src/library/numbers.js` 取该分类下一个空号登记编号，然后运行 `npm run check:numbers`。
 
 其余无需登记：侧栏、路由、示例区、API 表格、源码区与复制按钮都会自动生效。
 

@@ -13,8 +13,13 @@ export default function GalleryCard({ item }) {
   }, [item]);
 
   return (
-    <Link className="gallery-card" to={item.path} aria-label={`${item.name} — ${item.categoryName}`}>
+    <Link
+      className="gallery-card"
+      to={item.path}
+      aria-label={`${item.number ? `${item.number} ` : ''}${item.name} — ${item.categoryName}`}
+    >
       <div className="gallery-frame" inert aria-hidden="true">
+        {item.number && <span className="gallery-no">{item.number}</span>}
         <Suspense fallback={<span className="sh-skel sh-skel--thumb" />}>
           {Preview && (
             <div className="gallery-stage">

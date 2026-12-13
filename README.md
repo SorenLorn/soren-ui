@@ -57,9 +57,10 @@ src/
     registry.js                 # automatic registration (import.meta.glob)
     popularity.js               # homepage showcase order (weight = "usage", descending)
     sources.js                  # component provenance registry (third-party origin / derived work)
+    numbers.js                  # stable component numbers (category prefix + 3-digit sequence)
     popular.js                  # lazy loader used by the homepage showcase
     usage.js                    # extracts the usage snippet + builds copy text
-    _shared/                    # shared modules (e.g. texture presets); `_`-prefixed dirs are not registered
+    _shared/                    # shared modules (texture presets, the liquid-glass implementation); `_`-prefixed dirs are not registered
     buttons/button/             # <category>/<component>/
       Button.jsx                # component source (primary tab in the code viewer)
       Button.css                # optional styles (extra tab in the code viewer)
@@ -73,6 +74,8 @@ src/
   theme/color-mode.jsx          # ThemeProvider wrapper (dark by default)
   css/                          # design tokens (variables.css) + site styles (soren.css)
   assets/                       # fonts, icons
+public/
+  leibox/                       # compressed posters used as homepage thumbnails for LeiBox components
 ```
 
 ## Anatomy of a Component
@@ -137,19 +140,59 @@ that range is what the source viewer highlights and what "Copy usage" extracts.
 
 ## Component Provenance
 
-Some components come from [React Bits](https://reactbits.dev/get-started/index) or are reworked from it, so the
-component page shows a source link in the top-right corner of the demo stage.
+Some components come from [React Bits](https://reactbits.dev/get-started/index) or [LeiBox](https://leibox.pantoria.cn/),
+or are reworked from them, so the component page shows a source link in the top-right corner of the demo stage.
 
 - Register them in `src/library/sources.js`, keyed by `<category slug>/<component slug>`:
-  `name` (defaults to React Bits), `url` (must be http / https), `derived` (reworked or not) and an optional `note`
-  that is appended to the tooltip.
+  `name` (defaults to React Bits, use `LeiBox` for that catalogue), `url` (must be http / https), `derived`
+  (reworked or not) and an optional `note` that is appended to the tooltip.
 - A component can also declare `source` in its own `meta.js`. Fields are merged one by one and `meta.source` wins,
   which makes per-component overrides cheap.
 - Only registered components render the pill (`src/site/doc/ProvenanceLink.jsx`); anything unregistered counts as a
   first-party component and shows no origin marker at all.
 - The link is always `target="_blank"` with `rel="noopener noreferrer"`, its visible text spells out
-  "React Bits · Derived", and `title` / `aria-label` add the "opens the source page in a new tab" wording. It is
-  keyboard focusable and keeps a click target of at least 26px.
+  "<source> · Derived" (or "From"), and `title` / `aria-label` add the "opens the source page in a new tab" wording.
+  It is keyboard focusable and keeps a click target of at least 26px.
+
+## LeiBox Import
+
+98 components from [LeiBox](https://leibox.pantoria.cn/) live under the same `<category>/<component>/` layout and are
+registered in `sources.js` with `name: 'LeiBox'` and the docs URL of that component.
+
+- Every folder keeps the files shipped upstream: `<Name>.tsx`, `<Name>Engine.js`, `<Name>Engine.d.ts` and a copy of
+  `motion-runtime.ts`. The engine mounts into a shadow-DOM surface, so the component stays self-contained.
+- `examples/basic.tsx` wraps the component in a small `Stage`: on desktop the stage is laid out at the 1200px design
+  width and scaled down to the container, on narrow viewports it falls back to the real width.
+- The 22 liquid-glass components share one implementation at `src/library/_shared/liquid-glass/`; their folders only
+  hold `Entry.tsx`, `meta.js`, `preview.tsx` and `examples/basic.tsx`.
+- Thumbnails use compressed posters from `public/leibox/<slug>.webp` instead of mounting dozens of Canvas / WebGL
+  instances on listing pages. Each detail page still runs the live component.
+- `motion-runtime.ts` is skipped by the code viewer (`SKIP_FILES` in `registry.js`) because it is identical in every
+  folder; edit it in the component folder before copying a component out.
+- Two packages (`otp-verification`, `share-invite`) reference internal modules that upstream does not ship, and ten
+  page-level effects (`ascii-object`, `asciify`, `frost`, `glass`, `glass-object`, `glyph-rain`, `liquid-object`,
+  `orbit-not-found`, `particle-object`, `particle-scroll`) expose no standalone React package, so those are not imported.
+- Extra dependencies: `gsap`, `three`, `@base-ui/react`, `@ui-sdk/react`, `@hugeicons/*`, `@radix-ui/react-slider`,
+  `@fortawesome/*`, `border-beam`, `bot-avatars`, `thinking-orbs`, `voice-glow`, `metal-fx`,
+  `react-circular-progressbar`, `clsx`, `tailwind-merge`; npm aliases map `deep-agent-base-ui` → `@base-ui/react`,
+  `deep-agent-lucide` → `lucide-react` and `hanging-gallery-three` → `three`.
+
+
+## Component Numbers
+
+Every component has a stable, unique number: a three-letter category prefix plus a three-digit sequence, e.g.
+`CRD-008`. The single source of truth is `src/library/numbers.js`; the number is shown on the component header,
+gallery cards, sidebar, search results, related cards and the prev/next pager.
+
+- Prefixes: SCG, BTN, CRD, INP, BGD, GAL, OVL, FBK, TRN, TXT, EFX, EDT. Each category owns its own `001–999`
+  range, so numbers can never collide across categories.
+- The initial set is numbered by display name inside its category. From then on the map is append-only: a new
+  component takes the next free number in its category; numbers are never reordered or reused, and a removed
+  component's number is retired (gaps are allowed).
+- Renaming a component or moving its folder keeps the number. A new category needs a 3-letter prefix in
+  `NUMBER_PREFIX` before its first number.
+- `npm run check:numbers` validates coverage, duplicates, prefix format and the `001–999` range against the folders
+  on disk. In development, the registry also warns when a number is missing or duplicated.
 
 ## Adding a Component
 
@@ -158,6 +201,7 @@ component page shows a source link in the top-right corner of the demo stage.
 3. Add runnable examples under `examples/`; each file is one example and one snippet.
 4. Add `meta.js` to control the display name, description, API table and related components.
 5. (Optional) Add `preview.jsx` and an entry in `src/library/popularity.js` to feature it on the homepage.
+6. Claim the next free number for its category in `src/library/numbers.js`, then run `npm run check:numbers`.
 
 Nothing else to register: the sidebar, routes, demo area, API table, code viewer and copy buttons all
 pick the component up automatically.

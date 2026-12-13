@@ -1,0 +1,3 @@
+/** 液态玻璃组件入口：共享实现见 src/library/_shared/liquid-glass。 */
+export { Checkbox } from '../../_shared/liquid-glass/components/liquid-glass/controls/Checkbox';
+export { Checkbox as default } from '../../_shared/liquid-glass/components/liquid-glass/controls/Checkbox';

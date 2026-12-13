@@ -38,7 +38,11 @@ const RelatedCard = ({ item }) => {
           <Preview />
         </Suspense>
       </div>
-      <span className="related-name">{item.name}</span>
+      <span className="related-name">
+        {item.number && <span className="related-no">{item.number}</span>}
+        {item.number && ' '}
+        {item.name}
+      </span>
     </Link>
   );
 };
@@ -160,6 +164,11 @@ export default function ComponentPage() {
           {component.description && <p className="sn-desc">{component.description}</p>}
 
           <div className="doc-meta">
+            {component.number && (
+              <span className="doc-number" title={`组件编号 ${component.number}`}>
+                {component.number}
+              </span>
+            )}
             <span className={`doc-badge doc-badge--${component.status}`}>
               {STATUS_LABEL[component.status] ?? component.status}
             </span>
@@ -240,7 +249,11 @@ export default function ComponentPage() {
                   <ChevronLeft size={12} />
                   上一页
                 </span>
-                <span className="doc-pager-name">{component.prev.name}</span>
+                <span className="doc-pager-name">
+                  {component.prev.number && <span className="doc-pager-no">{component.prev.number}</span>}
+                  {component.prev.number && ' '}
+                  {component.prev.name}
+                </span>
               </Link>
             ) : (
               <span />
@@ -252,7 +265,11 @@ export default function ComponentPage() {
                   下一页
                   <ChevronRight size={12} />
                 </span>
-                <span className="doc-pager-name">{component.next.name}</span>
+                <span className="doc-pager-name">
+                  {component.next.number && <span className="doc-pager-no">{component.next.number}</span>}
+                  {component.next.number && ' '}
+                  {component.next.name}
+                </span>
               </Link>
             ) : (
               <span />

@@ -12,6 +12,7 @@ const buildIndex = () =>
       name: component.name,
       description: component.description,
       categoryName: category.name,
+      number: component.number,
       path: component.path
     }))
   );
@@ -31,7 +32,7 @@ export default function SearchDialog({ open, onClose }) {
     if (!keyword) return INDEX.slice(0, DEFAULT_RESULTS);
 
     return INDEX.filter(item =>
-      [item.name, item.description, item.categoryName].some(value =>
+      [item.name, item.description, item.categoryName, item.number].some(value =>
         (value ?? '').toLowerCase().includes(keyword)
       )
     ).slice(0, MAX_RESULTS);
@@ -112,7 +113,7 @@ export default function SearchDialog({ open, onClose }) {
             className="search-input"
             type="text"
             value={query}
-            placeholder="搜索组件名、描述或分类…"
+            placeholder="搜索组件名、编号、描述或分类…"
             aria-label="搜索组件"
             onChange={event => setQuery(event.target.value)}
           />
@@ -133,7 +134,11 @@ export default function SearchDialog({ open, onClose }) {
               onMouseEnter={() => setActiveIndex(index)}
             >
               <span className="search-item-main">
-                <span className="search-item-name">{item.name}</span>
+                <span className="search-item-name">
+                  {item.number && <span className="search-item-no">{item.number}</span>}
+                  {item.number && ' '}
+                  {item.name}
+                </span>
                 <span className="search-item-desc">{item.description}</span>
               </span>
               <span className="search-item-cat">{item.categoryName}</span>

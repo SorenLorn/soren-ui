@@ -25,8 +25,14 @@ export function Sidebar() {
                 key={item.slug}
                 to={item.path}
                 className={({ isActive }) => `sn-item${isActive ? ' is-active' : ''}`}
+                title={item.number ? `${item.number} · ${item.name}` : item.name}
               >
-                {item.name}
+                <span className="sn-item-name">{item.name}</span>
+                {item.number && (
+                  <span className="sn-item-no" aria-hidden="true">
+                    {item.number}
+                  </span>
+                )}
               </NavLink>
             ))}
           </div>

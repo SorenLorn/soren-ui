@@ -1,0 +1,6 @@
+import type { MotionOptions, MotionController } from "./motion-runtime";
+export type LookbookPiece = { id: string; name: string; kind?: string; price: number; sizes: readonly string[]; image?: string; hotspot?: readonly [number, number] };
+export type LookbookLook = { id: string; name: string; image: string; thumbnail?: string; shadow?: string; foot?: number; pieces: readonly LookbookPiece[] };
+export type LookbookCartItem = { lookId: string; lookName: string; piece: LookbookPiece; size: string };
+export type ModelRingLookbookOptions = MotionOptions & { looks?: readonly LookbookLook[]; brand?: string; tagline?: string; dropName?: string; receiptLine?: string; active?: number; view?: "ring" | "grid"; autoplay?: boolean; autoplayInterval?: number; currency?: string; bundleDiscount?: number; background?: string; onSelect?: (look: LookbookLook, index: number) => void; onViewChange?: (view: "ring" | "grid") => void; onLookOpen?: (look: LookbookLook) => void; onCartChange?: (items: readonly LookbookCartItem[]) => void };
+export function mountModelRingLookbook(target: HTMLElement, options?: ModelRingLookbookOptions): Omit<MotionController,"update"> & { update(options: ModelRingLookbookOptions): void };

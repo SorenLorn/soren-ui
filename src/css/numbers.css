@@ -1,0 +1,121 @@
+/* 组件编号：分类前缀 + 三位序号，登记表见 src/library/numbers.js */
+.doc-number,
+.gallery-no,
+.sn-item-no,
+.sh-rail-no,
+.search-item-no,
+.related-no,
+.doc-pager-no {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+/* 组件页标题下的编号胶囊 */
+.doc-number {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--surface-ghost);
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+
+/* 缩略卡：左上角编号，贴在画框内，不遮挡组件主体 */
+.gallery-no {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 2px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+  background: rgba(8, 8, 10, 0.66);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  font-size: 9.5px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.78);
+  pointer-events: none;
+}
+
+/* 侧栏条目：名称左、编号右 */
+.sn-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sn-item-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sn-item-no {
+  flex: 0 0 auto;
+  font-size: 9.5px;
+  color: var(--text-dimmed);
+  transition: color var(--transition-fast);
+}
+
+.sn-item:hover .sn-item-no,
+.sn-item.is-active .sn-item-no {
+  color: var(--color-accent);
+}
+
+/* 首页左侧组件轨 */
+.sh-rail-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sh-rail-comp {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sh-rail-no {
+  flex: 0 0 auto;
+  font-size: 9.5px;
+  color: var(--text-dimmed);
+}
+
+.sh-rail-link:hover .sh-rail-no {
+  color: var(--color-accent);
+}
+
+/* 搜索结果：编号在名称前 */
+.search-item-no {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-dimmed);
+}
+
+/* 相关组件与上下篇 */
+.related-no {
+  font-size: 10px;
+  color: var(--text-dimmed);
+}
+
+.doc-pager-no {
+  font-size: 10.5px;
+  color: var(--text-dimmed);
+}
+
+@media (max-width: 640px) {
+  .gallery-no {
+    top: 8px;
+    left: 8px;
+    font-size: 9px;
+  }
+}

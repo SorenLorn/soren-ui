@@ -1088,6 +1088,11 @@ ol {
   place-items: center;
 }
 
+/* LeiBox 组件按 1200 设计稿绘制，详情页给它们更宽的舞台，避免被 620 挤压 */
+.sp-preview-inner:has(> [data-stage='wide']) {
+  max-width: 1200px;
+}
+
 .sp-code {
   background: var(--code-bg);
 }

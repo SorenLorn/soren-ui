@@ -1,0 +1,4 @@
+import type { MotionOptions, MotionController } from "./motion-runtime";
+export type DeadwaxRecord = { id: string; title: string; artist: string; cover: string; color: string; textColor?: string; meta?: string; price?: string; spotifyAlbumId?: string; audioSrc?: string };
+export type DeadwaxVinylShelfOptions = MotionOptions & { records?: readonly DeadwaxRecord[]; brand?: string; status?: string; defaultSelectedId?: string; defaultView?: "shelf" | "pile"; showPlayer?: boolean; onSelect?: (record: DeadwaxRecord) => void; onViewChange?: (view: "shelf" | "pile") => void; onPlaybackChange?: (playing: boolean, record: DeadwaxRecord) => void };
+export function mountDeadwaxVinylShelf(target: HTMLElement, options?: DeadwaxVinylShelfOptions): Omit<MotionController,"update"> & { update(options: DeadwaxVinylShelfOptions): void };

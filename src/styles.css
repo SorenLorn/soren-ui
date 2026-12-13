@@ -4,6 +4,7 @@
 @import './css/background.css';
 @import './css/soren.css';
 @import './css/provenance.css';
+@import './css/numbers.css';
 
 /* 站点主题走 data-theme，Tailwind 的 dark: 变体需要与之对齐（默认是 prefers-color-scheme） */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

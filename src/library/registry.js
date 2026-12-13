@@ -1,4 +1,5 @@
 import { CATEGORY_META } from './categories';
+import { COMPONENT_NUMBERS, formatComponentNumber } from './numbers';
 // 这里的 SOURCES 是源码 glob，避免与来源登记表重名
 import { DEFAULT_SOURCE_NAME, SOURCES as SOURCE_ORIGIN } from './sources';
 import { buildUsage, extractSnippet } from './usage';
@@ -28,7 +29,8 @@ const EXAMPLE_SOURCES = import.meta.glob('./*/*/examples/*.{jsx,tsx}', {
   eager: true
 });
 
-const SKIP_FILES = new Set(['demo.jsx', 'demo.tsx', 'preview.jsx', 'preview.tsx', 'meta.js']);
+// motion-runtime 是每个 LeiBox 组件都带的同一份运行时，不重复进代码页
+const SKIP_FILES = new Set(['demo.jsx', 'demo.tsx', 'preview.jsx', 'preview.tsx', 'meta.js', 'motion-runtime.ts']);
 
 const toTitleCase = slug =>
   slug
@@ -121,6 +123,8 @@ function buildComponentMap() {
     entry.notes = Array.isArray(meta.notes) ? meta.notes.filter(note => note && note.title && note.text) : [];
     // 来源登记在 sources.js；单个组件可用 meta.source 覆盖（字段级合并）
     entry.source = toSource(mergeSourceFields(SOURCE_ORIGIN[`${entry.categorySlug}/${entry.slug}`], meta.source));
+    // 编号登记在 numbers.js，按 `<分类>/<组件>` 查找；未登记则不显示编号
+    entry.number = formatComponentNumber(entry.categorySlug, COMPONENT_NUMBERS[`${entry.categorySlug}/${entry.slug}`]);
     entry.load = pickModule(DEMOS, `./${entry.categorySlug}/${entry.slug}/demo`);
     entry.preview = pickModule(PREVIEWS, `./${entry.categorySlug}/${entry.slug}/preview`);
     entry.examples = [];
@@ -211,6 +215,20 @@ function buildCategories(componentMap) {
 }
 
 const componentMap = buildComponentMap();
+
+// 开发态自检：编号缺失或重复会直接提示，避免静默错号
+if (import.meta.env.DEV) {
+  const seen = new Map();
+  for (const [key, entry] of componentMap) {
+    if (!entry.number) {
+      console.warn(`[numbers] 缺少编号：${key}，请在 src/library/numbers.js 登记`);
+      continue;
+    }
+    const owner = seen.get(entry.number);
+    if (owner) console.warn(`[numbers] 编号重复：${entry.number} 同时用于 ${owner} 与 ${key}`);
+    else seen.set(entry.number, key);
+  }
+}
 
 export const categories = buildCategories(componentMap);
 
