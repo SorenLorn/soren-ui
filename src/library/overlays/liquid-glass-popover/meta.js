@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Popover",
   description: "玻璃按钮在原位置展开为小型内容浮层",
+  poster: '/leibox/liquid-glass-popover.webp',
   status: 'new',
   since: '2026-12',
   notes: [

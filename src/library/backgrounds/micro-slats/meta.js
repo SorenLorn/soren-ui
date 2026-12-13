@@ -1,6 +1,7 @@
 export default {
   name: 'Micro Slats',
   description: '百叶窗式全息背景：数千条细长灯条随噪声场起伏、倾斜与流光，内置 4 套预设并响应光标搅动。',
+  poster: '/posters/micro-slats.webp',
   icon: 'Grid2x2',
   status: 'stable',
   since: '2026-11',

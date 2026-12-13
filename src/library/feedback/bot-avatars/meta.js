@@ -1,6 +1,7 @@
 export default {
   name: "Bot Avatars",
   description: "十八种 Canvas 2D 头像会张望、工作或进入睡眠。",
+  poster: '/leibox/bot-avatars.webp',
   status: 'new',
   since: '2026-12',
   props: [

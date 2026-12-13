@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Slide To Confirm",
   description: "拖动玻璃滑块至终点，确认并执行操作",
+  poster: '/leibox/liquid-glass-slide-to-confirm.webp',
   status: 'new',
   since: '2026-12',
   notes: [

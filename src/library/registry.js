@@ -18,7 +18,7 @@ import { buildUsage, extractSnippet } from './usage';
  *
  * 约定：`_` 或 `.` 开头的目录/文件不注册（内部部件放这里）。
  */
-const SOURCES = import.meta.glob('./*/*/*.{jsx,tsx,ts,css}', { query: '?raw', import: 'default', eager: true });
+const SOURCE_LOADERS = import.meta.glob('./*/*/*.{jsx,tsx,ts,css}', { query: '?raw', import: 'default' });
 const DEMOS = import.meta.glob('./*/*/demo.{jsx,tsx}');
 const PREVIEWS = import.meta.glob('./*/*/preview.{jsx,tsx}');
 const METAS = import.meta.glob('./*/*/meta.js', { eager: true });
@@ -99,13 +99,13 @@ function parseExamplePath(path) {
 function buildComponentMap() {
   const components = new Map();
 
-  for (const [path, code] of Object.entries(SOURCES)) {
+  for (const [path, load] of Object.entries(SOURCE_LOADERS)) {
     const { category, component, file } = parseSourcePath(path);
     if (SKIP_FILES.has(file) || isIgnored(category) || isIgnored(component)) continue;
 
     const key = `${category}/${component}`;
     if (!components.has(key)) components.set(key, { categorySlug: category, slug: component, files: [] });
-    components.get(key).files.push({ name: file, code, lang: langOf(file) });
+    components.get(key).files.push({ name: file, lang: langOf(file), load });
   }
 
   for (const entry of components.values()) {
@@ -126,7 +126,9 @@ function buildComponentMap() {
     // 编号登记在 numbers.js，按 `<分类>/<组件>` 查找；未登记则不显示编号
     entry.number = formatComponentNumber(entry.categorySlug, COMPONENT_NUMBERS[`${entry.categorySlug}/${entry.slug}`]);
     entry.load = pickModule(DEMOS, `./${entry.categorySlug}/${entry.slug}/demo`);
-    entry.preview = pickModule(PREVIEWS, `./${entry.categorySlug}/${entry.slug}/preview`);
+    // 有海报时列表页直接出图，不再挂载预览组件（LeiBox 组件全部走这条路）
+    entry.poster = typeof meta.poster === 'string' && meta.poster.startsWith('/') ? meta.poster : null;
+    entry.preview = entry.poster ? null : pickModule(PREVIEWS, `./${entry.categorySlug}/${entry.slug}/preview`);
     entry.examples = [];
     entry.categoryName = toTitleCase(entry.categorySlug);
     entry.path = `/c/${entry.categorySlug}/${entry.slug}`;
@@ -248,4 +250,18 @@ export function findComponent(categorySlug, componentSlug) {
 
 export function findComponentBySlug(componentSlug) {
   return [...componentMap.values()].find(component => component.slug === componentSlug);
+}
+
+const prefetched = new WeakSet();
+
+/** 悬停 / 聚焦时预热目标组件的示例模块，缩短点击后的空白与等待 */
+export function prefetchComponent(component) {
+  if (!component || prefetched.has(component)) return;
+  prefetched.add(component);
+  const load = component.examples?.[0]?.load || component.load || component.preview;
+  if (typeof load === 'function') {
+    Promise.resolve()
+      .then(load)
+      .catch(() => {});
+  }
 }

@@ -94,8 +94,8 @@ export default function ComponentShowcase({ filter = null, onClearFilter }) {
 
       {status === 'ready' && visibleItems.length > 0 && (
         <div className="gallery-grid">
-          {visibleItems.map(item => (
-            <GalleryCard key={`${item.categorySlug}/${item.slug}`} item={item} />
+          {visibleItems.map((item, index) => (
+            <GalleryCard key={`${item.categorySlug}/${item.slug}`} item={item} priority={index < 3} />
           ))}
         </div>
       )}

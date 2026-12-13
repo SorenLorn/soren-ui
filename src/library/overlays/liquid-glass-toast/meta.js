@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Toast",
   description: "页面向通知出现的位置轻微收拢，玻璃消息伴随涟漪浮出",
+  poster: '/leibox/liquid-glass-toast.webp',
   status: 'new',
   since: '2026-12',
   notes: [

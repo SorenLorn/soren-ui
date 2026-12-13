@@ -1,6 +1,7 @@
 export default {
   name: "Optical Glass Cards",
   description: "玻璃 W 徽标圆片与八片圆盘环分别在黑白卡片中转动，两张卡片各有独立详情层。",
+  poster: '/leibox/optical-glass-cards.webp',
   status: 'new',
   since: '2026-12',
   props: [

@@ -3,7 +3,7 @@ import { Code2, RotateCcw } from 'lucide-react';
 import CopyButton from '../CopyButton';
 import ProvenanceLink from './ProvenanceLink';
 
-function DemoCard({ id, title, load, usage, range, sourceFile, source, onShowSource }) {
+function DemoCard({ id, title, load, usage, range, sourceFile, source, poster, onShowSource }) {
   const [nonce, setNonce] = useState(0);
   const Preview = useMemo(() => (load ? lazy(load) : null), [load]);
 
@@ -34,7 +34,13 @@ function DemoCard({ id, title, load, usage, range, sourceFile, source, onShowSou
       <div className="sp-preview sp-preview--demo">
         <ProvenanceLink source={source} />
         <div className="sp-preview-inner">
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              poster ? (
+                <img className="sp-demo-fallback" src={poster} alt="" decoding="async" />
+              ) : null
+            }
+          >
             <Preview key={nonce} />
           </Suspense>
         </div>
@@ -53,6 +59,7 @@ export default function DemoSection({
   fallback = null,
   fallbackTitle = 'Basic',
   source = null,
+  poster = null,
   onShowSource
 }) {
   if (examples.length === 0 && !fallback) {
@@ -75,12 +82,13 @@ export default function DemoSection({
           range={example.range}
           sourceFile={example.file}
           source={source}
+          poster={poster}
           onShowSource={onShowSource}
         />
       ))}
 
       {examples.length === 0 && fallback && (
-        <DemoCard title={fallbackTitle} load={fallback} source={source} />
+        <DemoCard title={fallbackTitle} load={fallback} source={source} poster={poster} />
       )}
     </div>
   );

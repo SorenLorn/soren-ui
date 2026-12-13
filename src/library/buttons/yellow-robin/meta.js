@@ -1,6 +1,7 @@
 export default {
   name: 'Yellow Robin',
   description: '黑底黄描边的立体按钮：悬停抬起、按下压回黄色偏移阴影，带指针高光、水波纹与加载 / 成功反馈。',
+  poster: '/posters/yellow-robin.webp',
   icon: 'MousePointerClick',
   status: 'stable',
   since: '2026-12',

@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Theme Toggle",
   description: "页面向按钮轻微收拢，彩色光带扫过后切换白天与黑夜",
+  poster: '/leibox/liquid-glass-theme-toggle.webp',
   status: 'new',
   since: '2026-12',
   notes: [

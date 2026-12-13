@@ -76,6 +76,7 @@ src/
   assets/                       # fonts, icons
 public/
   leibox/                       # compressed posters used as homepage thumbnails for LeiBox components
+  posters/                      # static thumbnails generated for first-party components
 ```
 
 ## Anatomy of a Component
@@ -193,6 +194,33 @@ gallery cards, sidebar, search results, related cards and the prev/next pager.
   `NUMBER_PREFIX` before its first number.
 - `npm run check:numbers` validates coverage, duplicates, prefix format and the `001–999` range against the folders
   on disk. In development, the registry also warns when a number is missing or duplicated.
+
+## Performance
+
+Targets for the production build (measured at 1440×1000, Chrome, software renderer):
+
+| Metric | Target | Current |
+| --- | --- | --- |
+| Initial JS | < 700 KB raw / < 180 KB gzip | ~665 KB / ~167 KB |
+| FCP / LCP | < 500 ms / < 1 s | ~164 ms / ~312 ms |
+| Main-thread long tasks on first load | 0 over 100 ms | 0 |
+| Source expand / tab switch | < 100 ms paint | ~67 ms / ~108 ms at 4× CPU throttle |
+| Route switch, first paint | < 100 ms | ~20–35 ms, 0–1 jank frames |
+
+How it is achieved:
+
+- **Sources on demand**: component sources use a lazy `?raw` glob (`SOURCE_LOADERS`) instead of eagerly embedding
+  every file. `SourcePanel` loads the selected file, caches it in a `WeakMap`, and prefetches on hover / idle;
+  `CodeBlock` tokenizes with `useDeferredValue` and keeps the last 24 highlighted files in an LRU cache.
+- **Static thumbnails**: every component has `meta.poster` (LeiBox posters or generated stills), so listing pages
+  never mount Canvas / WebGL previews. Gallery images use `loading="lazy"`, `decoding="async"` and the first row is
+  `fetchPriority="high"`.
+- **Viewport-gated live previews**: components without a poster mount only when they approach the viewport, and are
+  deferred to `requestIdleCallback` so route transitions paint first.
+- **Intent prefetch**: hovering or focusing a gallery card, sidebar item, search result or related card warms that
+  component's example module; route changes also reset scroll and play a 160 ms compositor-only fade.
+- `content-visibility: auto` on gallery cards skips layout/paint for offscreen rows; the broken hardcoded font
+  preloads were removed (Vite already emits hashed font URLs from `fonts.css`).
 
 ## Adding a Component
 

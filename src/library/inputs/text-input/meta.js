@@ -1,6 +1,7 @@
 export default {
   name: 'Text Input',
   description: '带标签、提示与错误状态的单行输入框，支持前后缀图标和三种尺寸。',
+  poster: '/posters/text-input.webp',
   icon: 'TextCursorInput',
   status: 'stable',
   since: '2026-11',

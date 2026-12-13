@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Menu",
   description: "按钮向任意方向生长为完整玻璃菜单",
+  poster: '/leibox/liquid-glass-menu.webp',
   status: 'new',
   since: '2026-12',
   notes: [

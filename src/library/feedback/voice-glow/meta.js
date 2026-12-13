@@ -1,6 +1,7 @@
 export default {
   name: "Voice Glow",
   description: "光晕从界面边缘升起，随音量和语音状态变化。",
+  poster: '/leibox/voice-glow.webp',
   status: 'new',
   since: '2026-12',
   props: [

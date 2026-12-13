@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Metal",
   description: "铬金属反光在控件和文字表面流动。",
+  poster: '/leibox/liquid-metal.webp',
   status: 'new',
   since: '2026-12',
   props: [

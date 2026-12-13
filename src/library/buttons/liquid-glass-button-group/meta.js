@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Button Group",
   description: "多个操作共用一体玻璃表面，支持分隔与键盘导航",
+  poster: '/leibox/liquid-glass-button-group.webp',
   status: 'new',
   since: '2026-12',
   notes: [

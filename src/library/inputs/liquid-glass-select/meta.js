@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Select",
   description: "按钮与列表通过液态颈部连接，拉伸后自然分离",
+  poster: '/leibox/liquid-glass-select.webp',
   status: 'new',
   since: '2026-12',
   notes: [

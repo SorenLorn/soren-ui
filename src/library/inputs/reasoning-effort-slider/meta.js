@@ -1,6 +1,7 @@
 export default {
   name: "Reasoning Effort Slider",
   description: "三档模型思考强度滑块，保留流动星空填充、随拖速变化的果冻形变与柔和吸附。",
+  poster: '/leibox/reasoning-effort-slider.webp',
   status: 'new',
   since: '2026-12',
   props: [

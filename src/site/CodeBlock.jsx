@@ -1,10 +1,35 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef } from 'react';
 import { toLines, tokenize } from './highlight';
+
+/**
+ * 行数据缓存：切回已看过的文件时不再重新分词。
+ * key 同时包含语言与源码，避免不同组件同名文件串味。
+ */
+const lineCache = new Map();
+const CACHE_LIMIT = 24;
+
+const getLines = (code, lang) => {
+  const key = `${lang}\u0000${code}`;
+  const cached = lineCache.get(key);
+  if (cached) {
+    // 轻量 LRU：命中后挪到末尾，淘汰最旧的一项
+    lineCache.delete(key);
+    lineCache.set(key, cached);
+    return cached;
+  }
+
+  const lines = toLines(tokenize(code, lang));
+  lineCache.set(key, lines);
+  if (lineCache.size > CACHE_LIMIT) lineCache.delete(lineCache.keys().next().value);
+  return lines;
+};
 
 /** @param {{ start: number, end: number }|null} highlightRange 1-based 行号区间 */
 export default function CodeBlock({ code, lang = 'jsx', highlightRange = null }) {
   const containerRef = useRef(null);
-  const lines = useMemo(() => toLines(tokenize(code ?? '', lang)), [code, lang]);
+  // 切 Tab 时先让按钮状态立即更新，分词与长列表渲染放到低优先级
+  const deferredCode = useDeferredValue(code ?? '');
+  const lines = useMemo(() => getLines(deferredCode, lang), [deferredCode, lang]);
   const start = highlightRange?.start ?? 0;
   const end = highlightRange?.end ?? 0;
 
@@ -18,7 +43,7 @@ export default function CodeBlock({ code, lang = 'jsx', highlightRange = null })
 
     const delta = target.getBoundingClientRect().top - container.getBoundingClientRect().top;
     container.scrollTop = Math.max(0, container.scrollTop + delta - 60);
-  }, [highlightRange, code]);
+  }, [highlightRange, deferredCode]);
 
   return (
     <div className="sp-code-body" ref={containerRef}>

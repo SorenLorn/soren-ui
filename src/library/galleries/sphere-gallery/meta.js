@@ -1,6 +1,7 @@
 export default {
   name: 'Sphere Gallery',
   description: '3D 球面图片画廊：斐波那契球面布点、景深淡出与虚化、呼吸式自转，支持拖拽旋转、惯性与滚轮缩放。',
+  poster: '/posters/sphere-gallery.webp',
   icon: 'Orbit',
   status: 'stable',
   since: '2026-11',

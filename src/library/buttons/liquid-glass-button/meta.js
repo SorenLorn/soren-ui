@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Button",
   description: "透明或着色的玻璃按钮，随指针弹性膨胀并折射背景",
+  poster: '/leibox/liquid-glass-button.webp',
   status: 'new',
   since: '2026-12',
   notes: [

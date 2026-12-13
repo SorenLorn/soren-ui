@@ -73,6 +73,7 @@ src/
   assets/                       # 字体、图标
 public/
   leibox/                       # LeiBox 组件的压缩海报，用作首页缩略图
+  posters/                      # 自建组件的静态缩略图
 ```
 
 ## 组件目录说明
@@ -184,6 +185,31 @@ export default function ButtonBasic() {
 - 改名或迁移目录不影响编号；新增分类时先在 `NUMBER_PREFIX` 补一个 3 字母前缀，再从 001 起编号。
 - `npm run check:numbers` 会按磁盘目录校验覆盖、重复、前缀格式与 `001–999` 范围；开发态注册表也会在编号
   缺失或重复时给出警告。
+
+## 性能
+
+生产构建的目标与实测（1440×1000、Chrome、软件渲染）：
+
+| 指标 | 目标 | 当前 |
+| --- | --- | --- |
+| 首屏 JS | < 700 KB（原始）/ < 180 KB（gzip） | 约 665 KB / 167 KB |
+| FCP / LCP | < 500 ms / < 1 s | 约 164 ms / 312 ms |
+| 首屏主线程长任务 | 0 个超过 100 ms | 0 |
+| 源码展开 / 切 Tab | < 100 ms 到下一帧 | 4× CPU 降速下约 67 ms / 108 ms |
+| 路由切换首帧 | < 100 ms | 约 20–35 ms，0–1 个掉帧 |
+
+实现方式：
+
+- **源码按需加载**：组件源码改用惰性 `?raw` glob（`SOURCE_LOADERS`），不再把每个文件塞进首屏；
+  `SourcePanel` 选中文件时才加载并写入 `WeakMap` 缓存，悬停 / 空闲时预取；`CodeBlock` 用 `useDeferredValue`
+  分词，并保留最近 24 份文件的行缓存（LRU）。
+- **全静态缩略图**：所有组件都有 `meta.poster`（LeiBox 海报或自建组件生成的静态图），列表页完全不启动
+  Canvas / WebGL；图片 `loading="lazy"`、`decoding="async"`，首行 `fetchPriority="high"`。
+- **视口内才挂载实时预览**：没有海报的组件靠近视口才加载，并推迟到 `requestIdleCallback`，让路由首帧先绘制。
+- **意图预取**：悬停 / 聚焦卡片、侧栏、搜索结果、相关组件时预热目标示例模块；路由切换回到顶部并播放
+  160 ms 的纯合成器淡入。
+- 展示卡使用 `content-visibility: auto` 跳过视口外的布局与绘制；移除了失效的硬编码字体 preload
+  （`fonts.css` 已由 Vite 生成带哈希的字体地址）。
 
 ## 新增组件
 

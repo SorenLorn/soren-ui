@@ -1,6 +1,7 @@
 export default {
   name: 'Drift Wall',
   description: '无限纵向漂移的 3D 透视图片墙：奇偶列反向流动、悬停抬起，支持 1:1 跟手纵向拖拽与松手惯性。',
+  poster: '/posters/drift-wall.webp',
   icon: 'Images',
   status: 'stable',
   since: '2026-11',

@@ -1,6 +1,7 @@
 export default {
   name: "Genie Menu",
   description: "液滴从圆钮中拉出，翻展成带透视的菜单，收起时快速吸回圆钮。",
+  poster: '/leibox/genie-menu.webp',
   status: 'new',
   since: '2026-12',
   props: [

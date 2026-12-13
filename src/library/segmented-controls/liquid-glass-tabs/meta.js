@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Tabs",
   description: "放大透镜在分段标签间滑动，折射经过的文字",
+  poster: '/leibox/liquid-glass-tabs.webp',
   status: 'new',
   since: '2026-12',
   notes: [

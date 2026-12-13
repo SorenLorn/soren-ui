@@ -1,6 +1,7 @@
 export default {
   name: 'Generate Button',
   description: '深色胶囊按钮：悬停转紫色渐变并浮起，点击从落点扩散波纹，可选 WebAudio 合成音效。',
+  poster: '/posters/generate-button.webp',
   icon: 'Sparkles',
   status: 'stable',
   since: '2026-11',

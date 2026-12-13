@@ -2,6 +2,7 @@ export default {
   name: 'Wisteria Folder',
   description:
     '紫藤文件夹：夜色里的玻璃面板收起 12 个文件，点击展开扇形文件卡；拖入文件会生出新的花序，长按封面起风。',
+  poster: '/posters/wisteria.webp',
   icon: 'Flower2',
   status: 'stable',
   since: '2026-11',

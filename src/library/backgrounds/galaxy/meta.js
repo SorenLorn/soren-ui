@@ -1,6 +1,7 @@
 export default {
   name: 'Galaxy',
   description: '纯 WebGL2 星野背景：多层星点、闪烁与鼠标斥力，内置入场动画、静态降级与 DPR 控制。',
+  poster: '/posters/galaxy.webp',
   icon: 'Stars',
   status: 'stable',
   since: '2026-11',

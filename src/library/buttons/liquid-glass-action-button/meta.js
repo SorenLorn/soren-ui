@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Action Button",
   description: "箭头液滴融入按钮，衔接加载、完成与页面转场",
+  poster: '/leibox/liquid-glass-action-button.webp',
   status: 'new',
   since: '2026-12',
   notes: [

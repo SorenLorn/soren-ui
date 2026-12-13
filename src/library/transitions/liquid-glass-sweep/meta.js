@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Sweep",
   description: "页面蓄力后由彩色波浪扫过，折射并揭示下一状态",
+  poster: '/leibox/liquid-glass-sweep.webp',
   status: 'new',
   since: '2026-12',
   notes: [

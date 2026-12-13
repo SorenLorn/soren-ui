@@ -7,7 +7,7 @@ import DemoSection from '../doc/DemoSection';
 import SourcePanel from '../doc/SourcePanel';
 import { MobileCategories } from '../Sidebar';
 import usePageMeta from '../usePageMeta';
-import { findCategory, findComponent, findComponentBySlug } from '../../library/registry';
+import { findCategory, findComponent, findComponentBySlug, prefetchComponent } from '../../library/registry';
 import NotFoundPage from './NotFoundPage';
 
 const STATUS_LABEL = { stable: 'Stable', beta: 'Beta', deprecated: 'Deprecated' };
@@ -28,15 +28,27 @@ const buildTocItems = (component, relatedCount) => {
 };
 
 const RelatedCard = ({ item }) => {
-  const Preview = useMemo(() => (item.preview || item.load ? lazy(item.preview || item.load) : null), [item]);
-  if (!Preview) return null;
+  const Preview = useMemo(
+    () => (item.poster ? null : item.preview || item.load ? lazy(item.preview || item.load) : null),
+    [item]
+  );
+  if (!item.poster && !Preview) return null;
 
   return (
-    <Link className="related-card" to={item.path}>
+    <Link
+      className="related-card"
+      to={item.path}
+      onPointerEnter={() => prefetchComponent(item)}
+      onFocus={() => prefetchComponent(item)}
+    >
       <div className="related-stage" inert aria-hidden="true">
-        <Suspense fallback={null}>
-          <Preview />
-        </Suspense>
+        {item.poster ? (
+          <img className="related-poster" src={item.poster} alt="" loading="lazy" decoding="async" />
+        ) : (
+          <Suspense fallback={null}>
+            <Preview />
+          </Suspense>
+        )}
       </div>
       <span className="related-name">
         {item.number && <span className="related-no">{item.number}</span>}
@@ -71,6 +83,25 @@ export default function ComponentPage() {
   }, [component]);
 
   const tocItems = useMemo(() => buildTocItems(component, related.length), [component, related.length]);
+
+  // 页面空闲时预取本组件的源码文本（每个文件仅几 KB），展开面板时无需等待
+  useEffect(() => {
+    if (!component) return undefined;
+
+    const run = () => {
+      component.codeFiles.forEach(file => {
+        if (file.load) file.load().catch(() => {});
+      });
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(run, { timeout: 2000 });
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    const timerId = window.setTimeout(run, 800);
+    return () => window.clearTimeout(timerId);
+  }, [component]);
 
   // 切换组件时重置源码区，并支持 #code=<file> / ?example=<slug> 深链
   useEffect(() => {
@@ -184,6 +215,7 @@ export default function ComponentPage() {
             examples={component.examples}
             fallback={fallbackDemo}
             source={component.source}
+            poster={component.poster}
             onShowSource={showSource}
           />
         </section>

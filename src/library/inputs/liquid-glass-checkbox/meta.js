@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Checkbox",
   description: "勾选标记在透明玻璃下绘制，按压时弹性膨胀",
+  poster: '/leibox/liquid-glass-checkbox.webp',
   status: 'new',
   since: '2026-12',
   notes: [

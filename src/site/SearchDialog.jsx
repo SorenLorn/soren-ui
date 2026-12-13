@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CornerDownLeft, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { categories } from '../library/registry';
+import { categories, prefetchComponent } from '../library/registry';
 
 const MAX_RESULTS = 8;
 const DEFAULT_RESULTS = 6;
@@ -13,6 +13,7 @@ const buildIndex = () =>
       description: component.description,
       categoryName: category.name,
       number: component.number,
+      component,
       path: component.path
     }))
   );
@@ -62,6 +63,12 @@ export default function SearchDialog({ open, onClose }) {
     const active = listRef.current?.querySelector('.search-item.is-active');
     active?.scrollIntoView({ block: 'nearest' });
   }, [activeIndex]);
+
+  // 键盘上下选择时预热目标组件，Enter 后少一次模块下载
+  useEffect(() => {
+    const target = results[activeIndex]?.component;
+    if (target) prefetchComponent(target);
+  }, [results, activeIndex]);
 
   if (!open) return null;
 

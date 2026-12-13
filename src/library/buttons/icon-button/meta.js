@@ -1,6 +1,7 @@
 export default {
   name: 'Icon Button',
   description: '纯图标按钮，强制 label 保证无障碍名称，支持三种变体、三种尺寸与激活态。',
+  poster: '/posters/icon-button.webp',
   icon: 'MousePointerClick',
   status: 'stable',
   since: '2026-11',

@@ -1,6 +1,7 @@
 export default {
   name: 'Category',
   description: 'iOS 风格毛玻璃分类切换控件：等分滑块、方向键切换、按压回弹，深浅色均自适应。',
+  poster: '/posters/category.webp',
   icon: 'SlidersHorizontal',
   status: 'stable',
   since: '2026-11',

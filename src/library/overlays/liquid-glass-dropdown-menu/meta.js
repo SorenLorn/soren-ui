@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Dropdown Menu",
   description: "菜单从玻璃触发按钮中流出，支持按钮组与液态连接",
+  poster: '/leibox/liquid-glass-dropdown-menu.webp',
   status: 'new',
   since: '2026-12',
   notes: [

@@ -1,6 +1,7 @@
 export default {
   name: 'Jelly Button',
   description: '果冻质感的毛玻璃胶囊：悬停轻微放大，按下时玻璃与文字分别垂直压缩；需要彩色背景衬托玻璃感。',
+  poster: '/posters/jelly-button.webp',
   icon: 'Droplets',
   status: 'stable',
   since: '2026-11',

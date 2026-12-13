@@ -1,6 +1,7 @@
 export default {
   name: 'Emit Speed Control',
   description: '出雾速度面板：4 档预设 + 连续滑杆，读数、节奏脉冲与打点音效三重反馈，用于驱动 Smoke Field。',
+  poster: '/posters/emit-speed-control.webp',
   icon: 'SlidersHorizontal',
   status: 'stable',
   since: '2026-11',

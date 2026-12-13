@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Call Cta",
   description: "胶囊边缘随指针拉出虹彩液态形状，断开一颗小液滴，再弹回原形。",
+  poster: '/leibox/liquid-call-cta.webp',
   status: 'new',
   since: '2026-12',
   props: [

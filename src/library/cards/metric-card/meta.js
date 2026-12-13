@@ -1,6 +1,7 @@
 export default {
   name: 'Metric Card',
   description: '指标卡片：主数值 + 单位 + 环比涨跌徽标，适合仪表盘与概览区块，使用 TSX + Tailwind 实现。',
+  poster: '/posters/metric-card.webp',
   icon: 'LayoutGrid',
   status: 'stable',
   since: '2026-11',

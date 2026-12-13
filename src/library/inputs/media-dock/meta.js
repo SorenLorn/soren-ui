@@ -1,6 +1,7 @@
 export default {
   name: 'Media Dock',
   description: '媒体库面板：方块网格展示本地图片，超出可视容量自动无缝轮播，支持上传、删除与清空。',
+  poster: '/posters/media-dock.webp',
   icon: 'FolderOpen',
   status: 'stable',
   since: '2026-11',

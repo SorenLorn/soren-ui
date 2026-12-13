@@ -2,6 +2,7 @@ export default {
   name: 'Radial Button',
   description:
     '径向展开按钮：中心圆钮展开四片花瓣入口，花瓣会朝指针方向轻微偏移并倾斜，悬停其一时其余让开。',
+  poster: '/posters/radial-button.webp',
   icon: 'Expand',
   status: 'stable',
   since: '2026-11',

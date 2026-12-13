@@ -1,6 +1,7 @@
 export default {
   name: 'Image Uploader',
   description: '底图设置面板：点击或拖拽换图、滑杆调整尺寸、一键恢复默认，底图与尺寸全部由外部状态受控。',
+  poster: '/posters/image-uploader.webp',
   icon: 'ImageUp',
   status: 'stable',
   since: '2026-11',

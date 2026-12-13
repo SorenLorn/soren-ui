@@ -103,6 +103,22 @@ export default function DocsPage() {
           </section>
 
           <section className="sd-section">
+            <h2 className="sd-h2">性能约定</h2>
+            <ul className="sd-list">
+              <li>组件源码按需加载：展开源码或悬停文件 Tab 时才请求，加载后进入 WeakMap 缓存，空闲时预取当前组件。</li>
+              <li>
+                列表页只输出 <code className="sd-inline-code">meta.poster</code> 静态图；没有海报的组件才会在靠近视口时挂载实时预览，
+                并推迟到空闲帧，避免 Canvas / WebGL 阻塞首屏与路由切换。
+              </li>
+              <li>源码分词使用延迟值与 LRU 行缓存；切换回看过的文件不再重复分词。</li>
+              <li>悬停卡片、侧栏、搜索结果会预取目标示例；路由切换回到顶部并播放 160ms 淡入。</li>
+            </ul>
+            <p className="sd-p">
+              新增组件时建议同时提供 <code className="sd-inline-code">poster</code>，让列表页保持纯图片渲染。
+            </p>
+          </section>
+
+          <section className="sd-section">
             <h2 className="sd-h2">命令与快捷键</h2>
             <pre className="sd-code">{`npm run dev            # 本地开发
 npm run build          # 生产构建

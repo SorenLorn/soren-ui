@@ -1,6 +1,7 @@
 export default {
   name: 'Holo Card',
   description: '全息镭射卡：WebGL 纹理 + 指针倾斜，内置 12 种闪光花纹，支持双面翻转与静态降级；详情页内置换图 / 调光交互台。',
+  poster: '/posters/holo-card.webp',
   icon: 'Sparkles',
   status: 'stable',
   since: '2026-11',

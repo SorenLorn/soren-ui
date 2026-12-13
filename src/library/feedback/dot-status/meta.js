@@ -1,6 +1,7 @@
 export default {
   name: "Dot Status",
   description: "三点胶囊随呼吸伸缩，依次显示动态 emoji，通过柔和模糊完成切换，14.4秒循环播放。",
+  poster: '/leibox/dot-status.webp',
   status: 'new',
   since: '2026-12',
   props: [

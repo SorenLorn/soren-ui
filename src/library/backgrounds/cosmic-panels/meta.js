@@ -1,6 +1,7 @@
 export default {
   name: "Cosmic Panels",
   description: "轨道加载、流动半色调星云和悬浮服务器组成三联宇宙视觉。",
+  poster: '/leibox/cosmic-panels.webp',
   status: 'new',
   since: '2026-12',
   props: [

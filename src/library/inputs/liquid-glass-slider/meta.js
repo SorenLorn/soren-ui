@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Slider",
   description: "滑块展开为宽透镜，拖动时折射轨道并弹性伸展",
+  poster: '/leibox/liquid-glass-slider.webp',
   status: 'new',
   since: '2026-12',
   notes: [

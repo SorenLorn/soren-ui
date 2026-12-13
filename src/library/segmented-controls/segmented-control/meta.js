@@ -1,6 +1,7 @@
 export default {
   name: 'Segmented Control',
   description: '带滑动高亮块的分段切换控件，支持受控 / 非受控、三种尺寸与占满宽度。',
+  poster: '/posters/segmented-control.webp',
   icon: 'SlidersHorizontal',
   status: 'stable',
   since: '2026-11',

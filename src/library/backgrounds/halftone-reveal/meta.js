@@ -2,6 +2,7 @@ export default {
   name: 'Halftone Reveal',
   description:
     '半调印刷显现：底图先渲染成丝网网点，光标划过处网点被“冲开”露出原图；支持单色、双色与 CMYK / RGB 分色。',
+  poster: '/posters/halftone-reveal.webp',
   icon: 'Aperture',
   status: 'stable',
   since: '2026-11',

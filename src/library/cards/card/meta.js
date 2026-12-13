@@ -1,6 +1,7 @@
 export default {
   name: 'Card',
   description: '内容卡片容器，支持媒体区、标题、描述、页脚与可选 hover 抬升效果。',
+  poster: '/posters/card.webp',
   icon: 'LayoutGrid',
   status: 'stable',
   since: '2026-11',

@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Switch",
   description: "开关滑动时膨胀为透明玻璃，停稳后恢复白色",
+  poster: '/leibox/liquid-glass-switch.webp',
   status: 'new',
   since: '2026-12',
   notes: [

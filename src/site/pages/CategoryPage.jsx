@@ -34,8 +34,8 @@ export default function CategoryPage() {
         </p>
       ) : (
         <div className="gallery-grid">
-          {category.components.map(component => (
-            <GalleryCard key={component.slug} item={component} />
+          {category.components.map((component, index) => (
+            <GalleryCard key={component.slug} item={component} priority={index < 3} />
           ))}
         </div>
       )}

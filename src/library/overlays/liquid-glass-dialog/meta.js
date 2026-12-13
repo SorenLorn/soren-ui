@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Dialog",
   description: "玻璃对话框覆盖页面，包含焦点管理、确认与多层弹窗",
+  poster: '/leibox/liquid-glass-dialog.webp',
   status: 'new',
   since: '2026-12',
   notes: [

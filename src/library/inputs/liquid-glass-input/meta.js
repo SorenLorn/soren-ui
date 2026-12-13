@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Input",
   description: "输入内容后清除按钮以液滴浮出，清空时融回输入框",
+  poster: '/leibox/liquid-glass-input.webp',
   status: 'new',
   since: '2026-12',
   notes: [

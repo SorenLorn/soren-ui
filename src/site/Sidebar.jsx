@@ -1,5 +1,14 @@
 import { NavLink, useParams } from 'react-router-dom';
-import { categories } from '../library/registry';
+import { categories, prefetchComponent } from '../library/registry';
+
+let hoverTimer;
+
+const warm = item => {
+  window.clearTimeout(hoverTimer);
+  hoverTimer = window.setTimeout(() => prefetchComponent(item), 140);
+};
+
+const cancelWarm = () => window.clearTimeout(hoverTimer);
 
 export function Sidebar() {
   const { category: activeCategory, component } = useParams();
@@ -26,6 +35,9 @@ export function Sidebar() {
                 to={item.path}
                 className={({ isActive }) => `sn-item${isActive ? ' is-active' : ''}`}
                 title={item.number ? `${item.number} · ${item.name}` : item.name}
+                onPointerEnter={() => warm(item)}
+                onPointerLeave={cancelWarm}
+                onFocus={() => prefetchComponent(item)}
               >
                 <span className="sn-item-name">{item.name}</span>
                 {item.number && (

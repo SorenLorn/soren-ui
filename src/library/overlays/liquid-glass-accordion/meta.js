@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Accordion",
   description: "玻璃胶囊弹性展开为卡片，相邻内容同步让位",
+  poster: '/leibox/liquid-glass-accordion.webp',
   status: 'new',
   since: '2026-12',
   notes: [

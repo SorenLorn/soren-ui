@@ -1,6 +1,7 @@
 export default {
   name: 'Smoke Field',
   description: '体积烟雾背景：WebGL 流体求解 + 近远双层视差，烟雾自左侧连续涌入，光标搅动、单击成团。',
+  poster: '/posters/smoke-field.webp',
   icon: 'Wind',
   status: 'stable',
   since: '2026-11',

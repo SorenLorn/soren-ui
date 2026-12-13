@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Card",
   description: "玻璃卡片承载内容，边缘折射后方场景",
+  poster: '/leibox/liquid-glass-card.webp',
   status: 'new',
   since: '2026-12',
   notes: [

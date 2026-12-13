@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Search",
   description: "搜索层以液滴分离，随输入同步响应",
+  poster: '/leibox/liquid-glass-search.webp',
   status: 'new',
   since: '2026-12',
   notes: [

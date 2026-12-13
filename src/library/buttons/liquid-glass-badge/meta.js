@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Badge",
   description: "文字穿过玻璃徽章，在边缘产生折射",
+  poster: '/leibox/liquid-glass-badge.webp',
   status: 'new',
   since: '2026-12',
   notes: [

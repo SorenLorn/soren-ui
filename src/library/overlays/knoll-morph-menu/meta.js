@@ -1,6 +1,7 @@
 export default {
   name: "Knoll Morph Menu",
   description: "紧凑的导航按钮通过两段弹簧动效展开菜单，每个导航项都带图片预览。",
+  poster: '/leibox/knoll-morph-menu.webp',
   status: 'new',
   since: '2026-12',
   props: [

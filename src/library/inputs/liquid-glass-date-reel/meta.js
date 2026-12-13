@@ -1,6 +1,7 @@
 export default {
   name: "Liquid Glass Date Reel",
   description: "日期与时间滚轮随轻扫惯性滑动，自动吸附到选项",
+  poster: '/leibox/liquid-glass-date-reel.webp',
   status: 'new',
   since: '2026-12',
   notes: [

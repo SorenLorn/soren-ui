@@ -1,6 +1,7 @@
 export default {
   name: 'Button',
   description: '四种视觉变体、三种尺寸，支持图标、加载中与禁用状态。',
+  poster: '/posters/button.webp',
   icon: 'MousePointerClick',
   status: 'stable',
   since: '2026-11',
