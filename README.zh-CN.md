@@ -216,6 +216,15 @@ export default function ButtonBasic() {
 - 展示卡使用 `content-visibility: auto` 跳过视口外的布局与绘制；移除了失效的硬编码字体 preload
   （`fonts.css` 已由 Vite 生成带哈希的字体地址）。
 
+## 可访问性与健壮性
+
+- 路由级与示例级 `ErrorBoundary` 会捕获 chunk 加载 / 渲染异常，提供重试与刷新，单个演示失败不再拖垮整页。
+- 搜索弹窗采用带标签的 `combobox` + `listbox`，提供 `aria-activedescendant`、结果数量 `aria-live` 播报、Tab 焦点陷阱，
+  关闭后焦点回到触发按钮。
+- 「跳到主要内容」链接是页面第一个可聚焦元素；客户端路由切换后把焦点交给新页面的 `<h1>`（`tabindex="-1"`），
+  便于读屏用户感知页面变化。
+- 窄屏下每个演示提供「放大演示」开关与提示，舞台放大后在内部滚动，既不会溢出页面，也不会重复挂载引擎。
+
 ## 新增组件
 
 1. 新建目录 `src/library/<分类>/<组件>/`，例如 `src/library/buttons/button/`。

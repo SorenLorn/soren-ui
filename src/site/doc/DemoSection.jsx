@@ -1,12 +1,14 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Code2, RotateCcw } from 'lucide-react';
 import CopyButton from '../CopyButton';
+import ErrorBoundary from '../ErrorBoundary';
 import ProvenanceLink from './ProvenanceLink';
 import { buildUsage, extractSnippet } from '../../library/usage';
 
 function DemoCard({ id, title, load, loadCode, sourceFile, source, poster, onShowSource }) {
   const [nonce, setNonce] = useState(0);
   const [armed, setArmed] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
   const Preview = useMemo(() => (load ? lazy(load) : null), [load]);
 
   // 先画海报，把组件初始化推迟到空闲帧，避免 Canvas / WebGL 抢路由切换的首帧
@@ -48,6 +50,14 @@ function DemoCard({ id, title, load, loadCode, sourceFile, source, poster, onSho
       <div className="sp-bar">
         <span className="demo-card-title">{title}</span>
         <div className="sp-bar-actions">
+          <button
+            type="button"
+            className="sp-ghost sp-zoom-btn"
+            aria-pressed={zoomed}
+            onClick={() => setZoomed(value => !value)}
+          >
+            {zoomed ? '还原' : '放大演示'}
+          </button>
           <button type="button" className="sp-ghost" onClick={() => setNonce(count => count + 1)}>
             <RotateCcw size={12} />
             重置
@@ -76,17 +86,20 @@ function DemoCard({ id, title, load, loadCode, sourceFile, source, poster, onSho
         </div>
       </div>
 
-      <div className="sp-preview sp-preview--demo">
+      <div className={`sp-preview sp-preview--demo${zoomed ? ' is-zoomed' : ''}`}>
         <ProvenanceLink source={source} />
+        <p className="sp-mobile-hint">演示按桌面宽度设计，点击「放大演示」后可横向拖动查看。</p>
         <div className="sp-preview-inner">
           {mountPreview ? (
-            <Suspense
-              fallback={
-                poster ? <img className="sp-demo-fallback" src={poster} alt="" decoding="async" /> : null
-              }
-            >
-              <Preview key={nonce} />
-            </Suspense>
+            <ErrorBoundary variant="compact" key={`${title}-${nonce}`}>
+              <Suspense
+                fallback={
+                  poster ? <img className="sp-demo-fallback" src={poster} alt="" decoding="async" /> : null
+                }
+              >
+                <Preview key={nonce} />
+              </Suspense>
+            </ErrorBoundary>
           ) : poster ? (
             <img className="sp-demo-fallback" src={poster} alt="" decoding="async" />
           ) : null}

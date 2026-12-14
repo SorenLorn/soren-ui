@@ -24,6 +24,8 @@ export default function SearchDialog({ open, onClose }) {
   const navigate = useNavigate();
   const inputRef = useRef(null);
   const listRef = useRef(null);
+  const dialogRef = useRef(null);
+  const triggerRef = useRef(null);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -42,6 +44,7 @@ export default function SearchDialog({ open, onClose }) {
   useEffect(() => {
     if (!open) return undefined;
 
+    triggerRef.current = document.activeElement;
     setQuery('');
     setActiveIndex(0);
     const timer = setTimeout(() => inputRef.current?.focus(), 0);
@@ -52,6 +55,10 @@ export default function SearchDialog({ open, onClose }) {
     return () => {
       clearTimeout(timer);
       document.body.style.overflow = previousOverflow;
+
+      // 关闭后把焦点还给打开弹窗的按钮
+      const trigger = triggerRef.current;
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -85,6 +92,29 @@ export default function SearchDialog({ open, onClose }) {
       return;
     }
 
+    // 焦点陷阱：Tab 只在弹窗内循环
+    if (event.key === 'Tab') {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+
+      const focusable = [...dialog.querySelectorAll('button, [href], input, [tabindex]:not([tabindex="-1"])')].filter(
+        element => !element.disabled && element.getClientRects().length > 0
+      );
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       setActiveIndex(index => (results.length === 0 ? 0 : (index + 1) % results.length));
@@ -107,6 +137,7 @@ export default function SearchDialog({ open, onClose }) {
     <div className="search-backdrop" role="presentation" onMouseDown={onClose}>
       <div
         className="search-dialog"
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="搜索组件"
@@ -119,6 +150,11 @@ export default function SearchDialog({ open, onClose }) {
             ref={inputRef}
             className="search-input"
             type="text"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            aria-controls="search-results"
+            aria-activedescendant={results[activeIndex] ? `search-option-${activeIndex}` : undefined}
             value={query}
             placeholder="搜索组件名、编号、描述或分类…"
             aria-label="搜索组件"
@@ -127,12 +163,16 @@ export default function SearchDialog({ open, onClose }) {
           <kbd className="search-kbd">Esc</kbd>
         </div>
 
-        <div className="search-list" ref={listRef} role="listbox" aria-label="搜索结果">
+        <div className="search-list" ref={listRef} role="listbox" id="search-results" aria-label="搜索结果">
+          <span className="sr-only" aria-live="polite">
+            找到 {results.length} 个结果
+          </span>
           {results.length === 0 && <p className="search-empty">没有匹配的组件，换个关键词试试。</p>}
 
           {results.map((item, index) => (
             <button
               key={item.path}
+              id={`search-option-${index}`}
               type="button"
               role="option"
               aria-selected={index === activeIndex}

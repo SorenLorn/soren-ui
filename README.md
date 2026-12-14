@@ -229,6 +229,17 @@ How it is achieved:
 - `content-visibility: auto` on gallery cards skips layout/paint for offscreen rows; the broken hardcoded font
   preloads were removed (Vite already emits hashed font URLs from `fonts.css`).
 
+## Accessibility & Resilience
+
+- Route-level and per-demo `ErrorBoundary` instances catch failed chunks / render errors and offer retry or reload,
+  so a broken example no longer blanks the whole page.
+- The search dialog uses a labelled `combobox` + `listbox` with `aria-activedescendant`, an `aria-live` result count,
+  a Tab focus trap, and focus restoration to the trigger on close.
+- A "Skip to main content" link is the first focusable element; after client-side navigation the new page's `<h1>`
+  receives focus (`tabindex="-1"`) so screen readers announce the change.
+- On narrow screens each demo shows a "放大演示" toggle and a hint; the stage zooms in with internal scrolling instead
+  of duplicating the engine or overflowing the page.
+
 ## Adding a Component
 
 1. Create `src/library/<category>/<component>/`, e.g. `src/library/buttons/button/`.

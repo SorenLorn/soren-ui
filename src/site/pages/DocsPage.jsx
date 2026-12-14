@@ -104,6 +104,18 @@ export default function DocsPage() {
           </section>
 
           <section className="sd-section">
+            <h2 className="sd-h2">可访问性与健壮性</h2>
+            <ul className="sd-list">
+              <li>路由与示例都有错误边界，加载失败可重试或刷新页面，单个演示失败不会拖垮整页。</li>
+              <li>
+                搜索弹窗支持 combobox / listbox 语义、方向键选择、Tab 焦点陷阱、关闭后焦点复位与结果数量播报。
+              </li>
+              <li>第一个 Tab 是「跳到主要内容」；客户端路由切换后焦点落在新的页面标题上。</li>
+              <li>窄屏演示可点「放大演示」，舞台在内部滚动查看，不会重复挂载引擎。</li>
+            </ul>
+          </section>
+
+          <section className="sd-section">
             <h2 className="sd-h2">性能约定</h2>
             <ul className="sd-list">
               <li>组件源码与示例源码都按需加载：展开源码、切 Tab 或悬停时才请求，加载后进入 WeakMap 缓存，空闲时预取当前组件。</li>
