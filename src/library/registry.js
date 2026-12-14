@@ -27,6 +27,8 @@ const EXAMPLE_LOADERS = import.meta.glob('./*/*/examples/*.{jsx,tsx}', {
   query: '?raw',
   import: 'default'
 });
+// Vue 版本源码与示例按框架惰性加载，React 模式下不会产生额外请求
+const VUE_SOURCES = import.meta.glob('./*/*/vue/*.vue', { query: '?raw', import: 'default' });
 
 // 这些文件不进入代码页；motion-runtime 已合并为 src/library/_shared/motion-runtime.ts
 const SKIP_FILES = new Set(['demo.jsx', 'demo.tsx', 'preview.jsx', 'preview.tsx', 'meta.js', 'motion-runtime.ts']);
@@ -145,14 +147,16 @@ function buildComponentMap() {
       name: toLabel(file),
       file,
       load,
-      loadCode: EXAMPLE_LOADERS[path]
+      loadCode: EXAMPLE_LOADERS[path],
+      vueFile: 'basic.vue',
+      loadVueCode: VUE_SOURCES[`./${category}/${component}/vue/basic.vue`]
     });
   }
 
   for (const entry of components.values()) {
     entry.examples.sort((a, b) => a.slug.localeCompare(b.slug));
 
-    // Code Tab 顺序：示例源码 → 组件源码 → 样式；全部走惰性 loader
+    // React Tab：示例源码 → 组件源码 → 样式，全部走惰性 loader
     entry.codeFiles = [
       ...entry.examples.map(example => ({
         name: example.file,
@@ -162,6 +166,13 @@ function buildComponentMap() {
       })),
       ...entry.files
     ];
+
+    // Vue Tab：basic.vue 示例 + 对应组件 SFC，同样惰性加载
+    const vuePrefix = `./${entry.categorySlug}/${entry.slug}/vue/`;
+    entry.vueFiles = Object.entries(VUE_SOURCES)
+      .filter(([path]) => path.startsWith(vuePrefix))
+      .map(([path, load]) => ({ name: path.slice(vuePrefix.length), lang: 'vue', load }))
+      .sort((a, b) => a.name.localeCompare(b.name));
   }
 
   return components;

@@ -5,7 +5,7 @@ import ErrorBoundary from '../ErrorBoundary';
 import ProvenanceLink from './ProvenanceLink';
 import { buildUsage, extractSnippet } from '../../library/usage';
 
-function DemoCard({ id, title, load, loadCode, sourceFile, source, poster, onShowSource }) {
+function DemoCard({ id, title, load, loadCode, loadVueCode, sourceFile, source, poster, framework, onShowSource }) {
   const [nonce, setNonce] = useState(0);
   const [armed, setArmed] = useState(false);
   const [zoomed, setZoomed] = useState(false);
@@ -32,14 +32,20 @@ function DemoCard({ id, title, load, loadCode, sourceFile, source, poster, onSho
   }, [Preview]);
 
   const getUsageText = useCallback(async () => {
+    if (framework === 'vue') {
+      if (!loadVueCode) return '';
+      return loadVueCode();
+    }
+
     if (!loadCode) return '';
     const code = await loadCode();
     return buildUsage(code, extractSnippet(code)).text;
-  }, [loadCode]);
+  }, [framework, loadCode, loadVueCode]);
 
   const prefetchCode = useCallback(() => {
-    if (loadCode) loadCode().catch(() => {});
-  }, [loadCode]);
+    const loader = framework === 'vue' ? loadVueCode : loadCode;
+    if (loader) loader().catch(() => {});
+  }, [framework, loadCode, loadVueCode]);
 
   if (!Preview) return null;
 
@@ -67,7 +73,7 @@ function DemoCard({ id, title, load, loadCode, sourceFile, source, poster, onSho
               getText={getUsageText}
               label="复制用法"
               variant="ghost"
-              title="复制最小用法片段或完整示例文件"
+              title={framework === 'vue' ? '复制 Vue 示例源码' : '复制最小用法片段或完整示例文件'}
               onPrefetch={prefetchCode}
             />
           )}
@@ -120,6 +126,7 @@ export default function DemoSection({
   fallbackTitle = 'Basic',
   source = null,
   poster = null,
+  framework = 'react',
   onShowSource
 }) {
   if (examples.length === 0 && !fallback) {
@@ -139,15 +146,17 @@ export default function DemoSection({
           title={example.name}
           load={example.load}
           loadCode={example.loadCode}
-          sourceFile={example.file}
+          loadVueCode={example.loadVueCode}
+          sourceFile={framework === 'vue' ? example.vueFile : example.file}
           source={source}
           poster={poster}
+          framework={framework}
           onShowSource={onShowSource}
         />
       ))}
 
       {examples.length === 0 && fallback && (
-        <DemoCard title={fallbackTitle} load={fallback} source={source} poster={poster} />
+        <DemoCard title={fallbackTitle} load={fallback} source={source} poster={poster} framework={framework} />
       )}
     </div>
   );

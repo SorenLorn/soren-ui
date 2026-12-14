@@ -2236,3 +2236,39 @@ ol {
     zoom: 1.6;
   }
 }
+
+/* 源码框架切换（React / Vue） */
+.sp-framework {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.sp-framework select {
+  appearance: none;
+  height: 26px;
+  padding: 0 24px 0 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  background: var(--surface-ghost);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sp-framework select:hover {
+  color: var(--text-primary);
+}
+
+.sp-framework select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.sp-framework > svg {
+  position: absolute;
+  right: 7px;
+  pointer-events: none;
+  color: var(--text-dimmed);
+}

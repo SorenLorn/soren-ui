@@ -47,7 +47,9 @@ export default function SourcePanel({
   activeFile,
   onActiveFileChange,
   highlightRange = null,
-  highlightExample = false
+  highlightExample = false,
+  framework = 'react',
+  onFrameworkChange
 }) {
   const [loaded, setLoaded] = useState({ code: '', status: 'idle' });
 
@@ -113,6 +115,17 @@ export default function SourcePanel({
         </div>
 
         <div className="sp-bar-actions">
+          <label className="sp-framework" title="切换源码框架">
+            <select
+              value={framework}
+              aria-label="源码格式"
+              onChange={event => onFrameworkChange?.(event.target.value)}
+            >
+              <option value="react">React</option>
+              <option value="vue">Vue</option>
+            </select>
+            <ChevronDown size={12} aria-hidden="true" />
+          </label>
           {expanded && current && loaded.status === 'ready' && <CopyButton text={loaded.code} />}
           <button
             type="button"

@@ -71,6 +71,7 @@ export default function ComponentPage() {
   const [sourceFile, setSourceFile] = useState(null);
   const [highlightRange, setHighlightRange] = useState(null);
   const [highlightExample, setHighlightExample] = useState(false);
+  const [framework, setFramework] = useState('react');
   const [scrollNonce, setScrollNonce] = useState(0);
 
   const related = useMemo(() => {
@@ -112,6 +113,7 @@ export default function ComponentPage() {
     setSourceFile(null);
     setHighlightRange(null);
     setHighlightExample(false);
+    setFramework('react');
 
     const hash = window.location.hash;
     const codeFile = hash.startsWith('#code=') ? decodeURIComponent(hash.slice(6)) : null;
@@ -177,11 +179,21 @@ export default function ComponentPage() {
     return <NotFoundPage />;
   }
 
+  const changeFramework = next => {
+    if (next === framework) return;
+    const files = next === 'vue' ? component?.vueFiles : component?.codeFiles;
+
+    setFramework(next);
+    setSourceFile(files?.[0]?.name ?? null);
+    setHighlightRange(null);
+    setHighlightExample(false);
+  };
+
   const showSource = (file, range) => {
     setSourceFile(file);
     setHighlightRange(range ?? null);
     // 示例文件加载后再定位 return ( … ) 片段；显式传入 range 时以 range 为准
-    setHighlightExample(!range && component.examples.some(example => example.file === file));
+    setHighlightExample(framework === 'react' && !range && component.examples.some(example => example.file === file));
     setSourceOpen(true);
     setScrollNonce(count => count + 1);
     window.history.replaceState(null, '', `#code=${encodeURIComponent(file)}`);
@@ -226,6 +238,7 @@ export default function ComponentPage() {
             fallback={fallbackDemo}
             source={component.source}
             poster={component.poster}
+            framework={framework}
             onShowSource={showSource}
           />
         </section>
@@ -258,10 +271,12 @@ export default function ComponentPage() {
             源码
           </h2>
           <SourcePanel
-            files={component.codeFiles}
+            files={framework === 'vue' ? component.vueFiles : component.codeFiles}
             expanded={sourceOpen}
             onExpandedChange={setSourceOpen}
             activeFile={sourceFile}
+            framework={framework}
+            onFrameworkChange={changeFramework}
             highlightRange={highlightRange}
             highlightExample={highlightExample}
             onActiveFileChange={file => {
