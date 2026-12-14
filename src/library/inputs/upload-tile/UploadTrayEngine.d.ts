@@ -1,4 +1,4 @@
-import type { MotionOptions, MotionController } from "./motion-runtime";
+import type { MotionOptions, MotionController } from "../../_shared/motion-runtime";
 export type UploadTrayOptions = MotionOptions & { files?: (UploadFile & { id: string })[]; upload?: UploadFn; maxSize?: number; onAdd?: () => void; onDone?: (file: UploadFile) => void; onRemove?: (file: UploadFile, reason: RemoveReason) => void; size?: number; gap?: number; tileClassName?: string; haptics?: boolean; locale?: "en" | "zh" };
 export function mountUploadTray(target: HTMLElement, options?: UploadTrayOptions): MotionController;
 

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountSpiderMusicPlayer, type SpiderMusicPlayerOptions } from "./SpiderMusicPlayerEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function SpiderMusicPlayer({ options, className }: { options?: SpiderMusicPlayerOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

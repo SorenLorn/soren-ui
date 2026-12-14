@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountThinkingParticles, type ThinkingParticlesOptions } from "./ThinkingParticlesEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function ThinkingParticles({ options, className }: { options?: ThinkingParticlesOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

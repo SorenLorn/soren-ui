@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountGlassRippleOnboarding, type GlassRippleOnboardingOptions } from "./GlassRippleOnboardingEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function GlassRippleOnboarding({ options, className }: { options?: GlassRippleOnboardingOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountWindowShadeTheme, type WindowShadeThemeOptions } from "./WindowShadeThemeEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function WindowShadeTheme({ options, className }: { options?: WindowShadeThemeOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

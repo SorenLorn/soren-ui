@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountCrumpledPaper, type CrumpledPaperOptions } from "./CrumpledPaperEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function CrumpledPaper({ options, className }: { options?: CrumpledPaperOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

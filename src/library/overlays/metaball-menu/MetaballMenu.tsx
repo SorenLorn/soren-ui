@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountMetaballMenu, type MetaballMenuOptions } from "./MetaballMenuEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function MetaballMenu({ options, className }: { options?: MetaballMenuOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

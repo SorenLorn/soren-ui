@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountKnollMorphMenu, type KnollMorphMenuOptions } from "./KnollMorphMenuEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function KnollMorphMenu({ options, className }: { options?: KnollMorphMenuOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

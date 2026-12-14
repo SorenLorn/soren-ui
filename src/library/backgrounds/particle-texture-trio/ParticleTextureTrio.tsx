@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountParticleTextureTrio, type ParticleTextureTrioOptions } from "./ParticleTextureTrioEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function ParticleTextureTrio({ options, className }: { options?: ParticleTextureTrioOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

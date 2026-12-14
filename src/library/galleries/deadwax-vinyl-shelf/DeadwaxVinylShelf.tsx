@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountDeadwaxVinylShelf, type DeadwaxVinylShelfOptions } from "./DeadwaxVinylShelfEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function DeadwaxVinylShelf({ options, className }: { options?: DeadwaxVinylShelfOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

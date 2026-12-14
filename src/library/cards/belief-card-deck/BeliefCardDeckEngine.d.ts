@@ -1,4 +1,4 @@
-import type { MotionOptions, MotionController } from './motion-runtime';
+import type { MotionOptions, MotionController } from '../../_shared/motion-runtime';
 export type BeliefCardDeckOptions = MotionOptions & {
   index?: number; active?: number | null; locale?: 'en' | 'zh'; questions?: string[];
   paused?: boolean; time?: number;

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountStackedMetadata, type StackedMetadataOptions } from "./StackedMetadataEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function StackedMetadata({ options, className }: { options?: StackedMetadataOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

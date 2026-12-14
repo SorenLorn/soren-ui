@@ -1,7 +1,7 @@
 // src/lib/motion-core/libraries-dev/mount.jsx
 import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { createSurface } from "./motion-runtime";
+import { createSurface } from "../../_shared/motion-runtime";
 import { jsx } from "react/jsx-runtime";
 var stylesBySlug = {
   "liquid-metal": ["metal-fx-styles", "mfx-bare-style", "mfx-bend-style"]

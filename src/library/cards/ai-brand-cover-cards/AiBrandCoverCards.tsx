@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountAiBrandCoverCards, type AiBrandCoverCardsOptions } from "./AiBrandCoverCardsEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function AiBrandCoverCards({ options, className }: { options?: AiBrandCoverCardsOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

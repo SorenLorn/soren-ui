@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountModelRingLookbook, type ModelRingLookbookOptions } from "./ModelRingLookbookEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function ModelRingLookbook({ options, className }: { options?: ModelRingLookbookOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

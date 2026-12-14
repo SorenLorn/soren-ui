@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountOpticalGlassCards, type OpticalGlassCardsOptions } from "./OpticalGlassCardsEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function OpticalGlassCards({ options, className }: { options?: OpticalGlassCardsOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountRetroComputerCord, type RetroComputerCordOptions } from "./RetroComputerCordEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function RetroComputerCord({ options, className }: { options?: RetroComputerCordOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

@@ -1,4 +1,4 @@
-import type { MotionOptions, MotionController } from "./motion-runtime";
+import type { MotionOptions, MotionController } from "../../_shared/motion-runtime";
 export type LookbookPiece = { id: string; name: string; kind?: string; price: number; sizes: readonly string[]; image?: string; hotspot?: readonly [number, number] };
 export type LookbookLook = { id: string; name: string; image: string; thumbnail?: string; shadow?: string; foot?: number; pieces: readonly LookbookPiece[] };
 export type LookbookCartItem = { lookId: string; lookName: string; piece: LookbookPiece; size: string };

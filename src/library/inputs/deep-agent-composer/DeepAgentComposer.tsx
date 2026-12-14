@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountDeepAgentComposer, type DeepAgentComposerOptions } from "./DeepAgentComposerEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function DeepAgentComposer({ options, className }: { options?: DeepAgentComposerOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountInlineTextMorph, type InlineTextMorphOptions } from "./InlineTextMorphEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function InlineTextMorph({ options, className }: { options?: InlineTextMorphOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

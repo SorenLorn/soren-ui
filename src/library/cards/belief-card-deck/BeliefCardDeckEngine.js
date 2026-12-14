@@ -1,5 +1,5 @@
 // src/lib/motion-core/belief-card-deck.mjs
-import { createSurface } from "./motion-runtime";
+import { createSurface } from "../../_shared/motion-runtime";
 var EN = [
   "What would the world lose if your company disappeared?",
   "Which rule in your industry is ready to be rewritten?",

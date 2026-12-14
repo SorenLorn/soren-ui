@@ -1,4 +1,4 @@
-import { createSurface } from './motion-runtime';
+import { createSurface } from '../../_shared/motion-runtime';
 /* Supplied HTML adaptation. Design reference: @kshvbgde.
    No separate source license was supplied or verified. */
 function createAccountBurn(scope, initial = {}) {

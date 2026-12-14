@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountDotMatrixTrio, type DotMatrixTrioOptions } from "./DotMatrixTrioEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function DotMatrixTrio({ options, className }: { options?: DotMatrixTrioOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

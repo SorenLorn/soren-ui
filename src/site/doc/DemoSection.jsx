@@ -1,16 +1,47 @@
-import { Suspense, lazy, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Code2, RotateCcw } from 'lucide-react';
 import CopyButton from '../CopyButton';
 import ProvenanceLink from './ProvenanceLink';
+import { buildUsage, extractSnippet } from '../../library/usage';
 
-function DemoCard({ id, title, load, usage, range, sourceFile, source, poster, onShowSource }) {
+function DemoCard({ id, title, load, loadCode, sourceFile, source, poster, onShowSource }) {
   const [nonce, setNonce] = useState(0);
+  const [armed, setArmed] = useState(false);
   const Preview = useMemo(() => (load ? lazy(load) : null), [load]);
+
+  // 先画海报，把组件初始化推迟到空闲帧，避免 Canvas / WebGL 抢路由切换的首帧
+  useEffect(() => {
+    if (!Preview) return undefined;
+
+    let idleId = null;
+    let timerId = null;
+    const arm = () => setArmed(true);
+
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(arm, { timeout: 160 });
+    } else {
+      timerId = window.setTimeout(arm, 30);
+    }
+
+    return () => {
+      if (idleId !== null) window.cancelIdleCallback(idleId);
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, [Preview]);
+
+  const getUsageText = useCallback(async () => {
+    if (!loadCode) return '';
+    const code = await loadCode();
+    return buildUsage(code, extractSnippet(code)).text;
+  }, [loadCode]);
+
+  const prefetchCode = useCallback(() => {
+    if (loadCode) loadCode().catch(() => {});
+  }, [loadCode]);
 
   if (!Preview) return null;
 
-  const copyText = usage?.text ?? '';
-  const copyTitle = usage?.kind === 'snippet' ? '复制最小用法片段（含 import）' : '复制完整示例文件（含状态逻辑）';
+  const mountPreview = armed || !poster;
 
   return (
     <article className="sp" id={id}>
@@ -21,9 +52,23 @@ function DemoCard({ id, title, load, usage, range, sourceFile, source, poster, o
             <RotateCcw size={12} />
             重置
           </button>
-          {copyText && <CopyButton text={copyText} label="复制用法" variant="ghost" title={copyTitle} />}
+          {loadCode && (
+            <CopyButton
+              getText={getUsageText}
+              label="复制用法"
+              variant="ghost"
+              title="复制最小用法片段或完整示例文件"
+              onPrefetch={prefetchCode}
+            />
+          )}
           {sourceFile && onShowSource && (
-            <button type="button" className="sp-ghost" onClick={() => onShowSource(sourceFile, range)}>
+            <button
+              type="button"
+              className="sp-ghost"
+              onClick={() => onShowSource(sourceFile)}
+              onPointerEnter={prefetchCode}
+              onFocus={prefetchCode}
+            >
               <Code2 size={12} />
               源码
             </button>
@@ -34,15 +79,17 @@ function DemoCard({ id, title, load, usage, range, sourceFile, source, poster, o
       <div className="sp-preview sp-preview--demo">
         <ProvenanceLink source={source} />
         <div className="sp-preview-inner">
-          <Suspense
-            fallback={
-              poster ? (
-                <img className="sp-demo-fallback" src={poster} alt="" decoding="async" />
-              ) : null
-            }
-          >
-            <Preview key={nonce} />
-          </Suspense>
+          {mountPreview ? (
+            <Suspense
+              fallback={
+                poster ? <img className="sp-demo-fallback" src={poster} alt="" decoding="async" /> : null
+              }
+            >
+              <Preview key={nonce} />
+            </Suspense>
+          ) : poster ? (
+            <img className="sp-demo-fallback" src={poster} alt="" decoding="async" />
+          ) : null}
         </div>
       </div>
     </article>
@@ -50,7 +97,7 @@ function DemoCard({ id, title, load, usage, range, sourceFile, source, poster, o
 }
 
 /**
- * @param {{ slug: string, name: string, load: Function, usage: object, snippet: object|null }[]} examples
+ * @param {{ slug: string, name: string, load: Function, loadCode: Function }[]} examples
  * @param {Function|null} fallback 无 examples 时退回 demo.jsx
  * @param {{ name: string, url: string, derived: boolean, note?: string }|null} source 组件来源，null 时不显示溯源入口
  */
@@ -78,8 +125,7 @@ export default function DemoSection({
           id={`example-${example.slug}`}
           title={example.name}
           load={example.load}
-          usage={example.usage}
-          range={example.range}
+          loadCode={example.loadCode}
           sourceFile={example.file}
           source={source}
           poster={poster}

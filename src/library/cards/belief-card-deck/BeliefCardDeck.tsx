@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountBeliefCardDeck, type BeliefCardDeckOptions } from "./BeliefCardDeckEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function BeliefCardDeck({ options, className }: { options?: BeliefCardDeckOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

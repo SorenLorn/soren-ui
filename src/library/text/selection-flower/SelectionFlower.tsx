@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountSelectionFlower, type SelectionFlowerOptions } from "./SelectionFlowerEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function SelectionFlower({ options, className }: { options?: SelectionFlowerOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

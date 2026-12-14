@@ -128,7 +128,7 @@ function BotAvatarsScene({ reducedMotion, locale, options }) {
 // src/lib/motion-core/libraries-dev/mount.jsx
 import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { createSurface } from "./motion-runtime";
+import { createSurface } from "../../_shared/motion-runtime";
 import { jsx as jsx4 } from "react/jsx-runtime";
 var stylesBySlug = {
   "liquid-metal": ["metal-fx-styles", "mfx-bare-style", "mfx-bend-style"]

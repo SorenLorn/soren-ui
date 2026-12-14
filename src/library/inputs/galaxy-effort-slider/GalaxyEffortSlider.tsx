@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountGalaxyEffortSlider, type GalaxyEffortSliderOptions } from "./GalaxyEffortSliderEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function GalaxyEffortSlider({ options, className }: { options?: GalaxyEffortSliderOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

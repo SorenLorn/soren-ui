@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountTactilePushButton, type TactilePushButtonOptions } from "./TactilePushButtonEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function TactilePushButton({ options, className }: { options?: TactilePushButtonOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

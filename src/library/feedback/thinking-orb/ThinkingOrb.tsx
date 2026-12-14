@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountThinkingOrb, type ThinkingOrbOptions } from "./ThinkingOrbEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function ThinkingOrb({ options, className }: { options?: ThinkingOrbOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

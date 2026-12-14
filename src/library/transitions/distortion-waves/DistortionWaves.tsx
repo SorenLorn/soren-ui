@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountDistortionWaves, type DistortionWavesOptions } from "./DistortionWavesEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function DistortionWaves({ options, className }: { options?: DistortionWavesOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

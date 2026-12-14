@@ -1,4 +1,4 @@
-import type { MotionOptions, MotionController } from './motion-runtime';
+import type { MotionOptions, MotionController } from '../../_shared/motion-runtime';
 export type DotStatusPhase = 'thinking' | 'globe' | 'rocket' | 'moon' | 'moon-face' | 'saturn' | 'ufo' | 'alien' | 'wave';
 export type DotStatusOptions = MotionOptions & {
   paused?: boolean;

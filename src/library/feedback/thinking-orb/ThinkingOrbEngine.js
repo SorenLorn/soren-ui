@@ -547,7 +547,7 @@ function createThinkingOrb(host, initial = {}) {
 }
 
 // src/lib/motion-core/thinking-orb-demo.ts
-import { createSurface } from "./motion-runtime";
+import { createSurface } from "../../_shared/motion-runtime";
 
 // src/data/thinking-orb.ts
 var THINKING_ORB_WIDTH = 820;

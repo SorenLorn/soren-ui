@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountElasticPanelResize, type ElasticPanelResizeOptions } from "./ElasticPanelResizeEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function ElasticPanelResize({ options, className }: { options?: ElasticPanelResizeOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

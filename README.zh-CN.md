@@ -74,6 +74,7 @@ src/
 public/
   leibox/                       # LeiBox 组件的压缩海报，用作首页缩略图
   posters/                      # 自建组件的静态缩略图
+  media/                        # 被 Git 跟踪的运行时媒体：抽离的内联资源、spider-music 封面、upload-tile
 ```
 
 ## 组件目录说明
@@ -154,16 +155,18 @@ export default function ButtonBasic() {
 来自 [LeiBox](https://leibox.pantoria.cn/) 的 98 个组件沿用 `<分类>/<组件>/` 目录规范，
 并在 `sources.js` 中登记 `name: 'LeiBox'` 与各自的文档页地址。
 
-- 每个目录保留上游发布的文件：`<Name>.tsx`、`<Name>Engine.js`、`<Name>Engine.d.ts` 与一份 `motion-runtime.ts`；
-  engine 挂载到 Shadow DOM 舞台，组件自身即自包含。
+- 每个目录保留上游发布的文件：`<Name>.tsx`、`<Name>Engine.js`、`<Name>Engine.d.ts`；engine 挂载到 Shadow DOM
+  舞台，组件自身即自包含。共享的 `motion-runtime.ts` 统一放在 `src/library/_shared/motion-runtime.ts`，
+  不再在每个目录重复 76 份。
+- 引擎内嵌的大段 base64 资源（专辑封面、人像、字体等）已抽离到 `public/media/inline/` 并以 URL 引用，
+  JS chunk 只保留逻辑，不再解析数 MB 的 base64。
 - `examples/basic.tsx` 会给组件套一个 `Stage`：桌面端按 1200px 设计稿布好再等比缩到容器宽度，
   窄视口则退回真实宽度，避免固定像素画布被挤压。
 - 22 个液态玻璃组件共用 `src/library/_shared/liquid-glass/` 一份实现，组件目录只保留
-  `Entry.tsx`、`meta.js`、`preview.tsx` 与 `examples/basic.tsx`。
+  `Entry.tsx`、`meta.js` 与 `examples/basic.tsx`。
 - 首页与分类页缩略图使用 `public/leibox/<slug>.webp` 压缩海报，避免同时挂载几十个 Canvas / WebGL；
   详情页仍然运行真实组件。
-- `motion-runtime.ts` 在每个目录中完全相同，已在 `registry.js` 的 `SKIP_FILES` 中跳过，不重复进入源码区；
-  把组件复制出去时请从组件目录取用。
+- `motion-runtime.ts` 在 `registry.js` 的 `SKIP_FILES` 中跳过，不重复进入源码区。
 - 两个包（`otp-verification`、`share-invite`）引用了上游未随包发布的内部模块，另有十个页面级特效
   （`ascii-object`、`asciify`、`frost`、`glass`、`glass-object`、`glyph-rain`、`liquid-object`、
   `orbit-not-found`、`particle-object`、`particle-scroll`）没有独立的 React 源码包，因此未导入。
@@ -192,22 +195,24 @@ export default function ButtonBasic() {
 
 | 指标 | 目标 | 当前 |
 | --- | --- | --- |
-| 首屏 JS | < 700 KB（原始）/ < 180 KB（gzip） | 约 665 KB / 167 KB |
-| FCP / LCP | < 500 ms / < 1 s | 约 164 ms / 312 ms |
-| 首屏主线程长任务 | 0 个超过 100 ms | 0 |
-| 源码展开 / 切 Tab | < 100 ms 到下一帧 | 4× CPU 降速下约 67 ms / 108 ms |
-| 路由切换首帧 | < 100 ms | 约 20–35 ms，0–1 个掉帧 |
+| 首屏 JS | < 500 KB（原始）/ < 150 KB（gzip） | 约 443 KB / 134 KB |
+| FCP / LCP | < 500 ms / < 1 s | 约 210 ms / 390 ms |
+| 首屏主线程长任务 | 无超过 100 ms 的任务 | 最长约 58 ms |
+| 源码展开 / 切 Tab | 无节流下 < 100 ms | 约 21 ms / 35 ms（4× CPU：约 70 ms / 100–170 ms） |
+| 路由切换首帧 | < 100 ms | 约 15–30 ms；示例就绪约 0.36 s |
 
 实现方式：
 
-- **源码按需加载**：组件源码改用惰性 `?raw` glob（`SOURCE_LOADERS`），不再把每个文件塞进首屏；
-  `SourcePanel` 选中文件时才加载并写入 `WeakMap` 缓存，悬停 / 空闲时预取；`CodeBlock` 用 `useDeferredValue`
-  分词，并保留最近 24 份文件的行缓存（LRU）。
+- **源码按需加载**：组件源码与示例源码都改用惰性 `?raw` glob（`SOURCE_LOADERS` / `EXAMPLE_LOADERS`），
+  不再把任何文件塞进首屏；`SourcePanel` 选中文件时才加载并写入 `WeakMap` 缓存，悬停 / 空闲时预取；
+  `CodeBlock` 用 `useDeferredValue` 分词，并保留最近 24 份文件的行缓存（LRU）；用法片段只在复制或高亮时计算。
 - **全静态缩略图**：所有组件都有 `meta.poster`（LeiBox 海报或自建组件生成的静态图），列表页完全不启动
   Canvas / WebGL；图片 `loading="lazy"`、`decoding="async"`，首行 `fetchPriority="high"`。
 - **视口内才挂载实时预览**：没有海报的组件靠近视口才加载，并推迟到 `requestIdleCallback`，让路由首帧先绘制。
 - **意图预取**：悬停 / 聚焦卡片、侧栏、搜索结果、相关组件时预热目标示例模块；路由切换回到顶部并播放
   160 ms 的纯合成器淡入。
+- **更轻的产物**：引擎内嵌 base64 资源抽成 `public/media/inline/` 静态文件，删除无用的 `preview.*`，
+  共享 `motion-runtime.ts` 只保留一份，并移除 `public/` 中约 340MB 的上游演示媒体，生产构建保持轻量。
 - 展示卡使用 `content-visibility: auto` 跳过视口外的布局与绘制；移除了失效的硬编码字体 preload
   （`fonts.css` 已由 Vite 生成带哈希的字体地址）。
 
@@ -216,9 +221,11 @@ export default function ButtonBasic() {
 1. 新建目录 `src/library/<分类>/<组件>/`，例如 `src/library/buttons/button/`。
 2. 放入组件源码（可选样式文件），源码区 Tab 会按文件名自动生成。
 3. 在 `examples/` 下为每个文件放一个可运行示例，一个文件即一个示例与一段源码。
-4. 用 `meta.js` 覆盖显示名称、描述、API 表格与相关组件。
-5. （可选）加 `preview.jsx` 并在 `src/library/popularity.js` 补一条权重，让组件出现在首页展示区。
-6. 在 `src/library/numbers.js` 取该分类下一个空号登记编号，然后运行 `npm run check:numbers`。
+4. 用 `meta.js` 覆盖显示名称、描述、API 表格与相关组件；补上 `poster: '/posters/<slug>.webp'`（或 `/leibox/...`），
+   让列表页保持纯图片渲染。
+5. （可选）在 `src/library/popularity.js` 补一条权重，让组件出现在首页展示区；只有不提供 poster 时才需要 `preview.jsx`。
+6. 在 `src/library/numbers.js` 取该分类下一个空号登记编号。
+7. 运行 `npm run verify`（编号校验 + 资源校验 + 生产构建）。
 
 其余无需登记：侧栏、路由、示例区、API 表格、源码区与复制按钮都会自动生效。
 
@@ -294,6 +301,9 @@ npx wrangler deploy
 | `npm run dev` | 启动 Vite 开发服务器（端口 5173，带 HMR） |
 | `npm run build` | 生产构建到 `dist/` |
 | `npm run preview` | 本地预览生产构建 |
+| `npm run check:numbers` | 校验组件编号的覆盖、重复与前缀格式 |
+| `npm run check:assets` | 校验 `/media`、`/leibox`、`/posters` 等站内资源引用在 `public/` 下都存在 |
+| `npm run verify` | 依次运行编号校验、资源校验与生产构建 |
 
 ## 组件一览
 

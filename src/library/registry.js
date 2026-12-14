@@ -1,8 +1,7 @@
 import { CATEGORY_META } from './categories';
 import { COMPONENT_NUMBERS, formatComponentNumber } from './numbers';
-// 这里的 SOURCES 是源码 glob，避免与来源登记表重名
+// 这里的 SOURCES 是来源登记表
 import { DEFAULT_SOURCE_NAME, SOURCES as SOURCE_ORIGIN } from './sources';
-import { buildUsage, extractSnippet } from './usage';
 
 /**
  * 组件自动注册（目录即结构，两层封顶）
@@ -23,13 +22,13 @@ const DEMOS = import.meta.glob('./*/*/demo.{jsx,tsx}');
 const PREVIEWS = import.meta.glob('./*/*/preview.{jsx,tsx}');
 const METAS = import.meta.glob('./*/*/meta.js', { eager: true });
 const EXAMPLES = import.meta.glob('./*/*/examples/*.{jsx,tsx}');
-const EXAMPLE_SOURCES = import.meta.glob('./*/*/examples/*.{jsx,tsx}', {
+// 示例源码同样按需加载：首屏不再内联 ~200KB 示例文本，也不在启动时预计算用法片段
+const EXAMPLE_LOADERS = import.meta.glob('./*/*/examples/*.{jsx,tsx}', {
   query: '?raw',
-  import: 'default',
-  eager: true
+  import: 'default'
 });
 
-// motion-runtime 是每个 LeiBox 组件都带的同一份运行时，不重复进代码页
+// 这些文件不进入代码页；motion-runtime 已合并为 src/library/_shared/motion-runtime.ts
 const SKIP_FILES = new Set(['demo.jsx', 'demo.tsx', 'preview.jsx', 'preview.tsx', 'meta.js', 'motion-runtime.ts']);
 
 const toTitleCase = slug =>
@@ -140,32 +139,26 @@ function buildComponentMap() {
     if (!entry) continue;
 
     const slug = stripExt(file);
-    const code = EXAMPLE_SOURCES[path] || '';
-    const snippet = extractSnippet(code);
 
     entry.examples.push({
       slug,
       name: toLabel(file),
       file,
       load,
-      code,
-      snippet,
-      range: snippet ? { start: snippet.startLine, end: snippet.endLine } : null,
-      usage: buildUsage(code, snippet)
+      loadCode: EXAMPLE_LOADERS[path]
     });
   }
 
   for (const entry of components.values()) {
     entry.examples.sort((a, b) => a.slug.localeCompare(b.slug));
 
-    // Code Tab 顺序：示例源码 → 组件源码 → 样式
+    // Code Tab 顺序：示例源码 → 组件源码 → 样式；全部走惰性 loader
     entry.codeFiles = [
       ...entry.examples.map(example => ({
         name: example.file,
-        code: example.code,
         lang: langOf(example.file),
         example: example.slug,
-        range: example.range
+        load: example.loadCode
       })),
       ...entry.files
     ];

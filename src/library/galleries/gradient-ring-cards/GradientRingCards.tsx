@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountGradientRingCards, type GradientRingCardsOptions } from "./GradientRingCardsEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function GradientRingCards({ options, className }: { options?: GradientRingCardsOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

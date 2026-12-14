@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountBlisterDropdown, type BlisterDropdownOptions } from "./BlisterDropdownEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function BlisterDropdown({ options, className }: { options?: BlisterDropdownOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

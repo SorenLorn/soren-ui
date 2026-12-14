@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountLiquidCallCta, type LiquidCallCtaOptions } from "./LiquidCallCtaEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function LiquidCallCta({ options, className }: { options?: LiquidCallCtaOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

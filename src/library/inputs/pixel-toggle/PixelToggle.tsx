@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountPixelToggle, type PixelToggleOptions } from "./PixelToggleEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function PixelToggle({ options, className }: { options?: PixelToggleOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

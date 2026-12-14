@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountCosmicPanels, type CosmicPanelsOptions } from "./CosmicPanelsEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function CosmicPanels({ options, className }: { options?: CosmicPanelsOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

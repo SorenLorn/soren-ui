@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountBouncyAccessRequest, type BouncyAccessRequestOptions } from "./BouncyAccessRequestEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function BouncyAccessRequest({ options, className }: { options?: BouncyAccessRequestOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountImageDustDisintegration, type ImageDustDisintegrationOptions } from "./ImageDustDisintegrationEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function ImageDustDisintegration({ options, className }: { options?: ImageDustDisintegrationOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

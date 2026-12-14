@@ -77,6 +77,7 @@ src/
 public/
   leibox/                       # compressed posters used as homepage thumbnails for LeiBox components
   posters/                      # static thumbnails generated for first-party components
+  media/                        # tracked runtime media: extracted inline assets, spider-music artwork, upload tile
 ```
 
 ## Anatomy of a Component
@@ -160,16 +161,18 @@ or are reworked from them, so the component page shows a source link in the top-
 98 components from [LeiBox](https://leibox.pantoria.cn/) live under the same `<category>/<component>/` layout and are
 registered in `sources.js` with `name: 'LeiBox'` and the docs URL of that component.
 
-- Every folder keeps the files shipped upstream: `<Name>.tsx`, `<Name>Engine.js`, `<Name>Engine.d.ts` and a copy of
-  `motion-runtime.ts`. The engine mounts into a shadow-DOM surface, so the component stays self-contained.
+- Every folder keeps the files shipped upstream: `<Name>.tsx`, `<Name>Engine.js`, `<Name>Engine.d.ts`. The engine
+  mounts into a shadow-DOM surface, so the component stays self-contained; the shared `motion-runtime.ts` lives once at
+  `src/library/_shared/motion-runtime.ts` instead of being duplicated in 76 folders.
+- Large inline base64 assets inside the engines (album covers, portraits, fonts) were extracted to
+  `public/media/inline/` and referenced by URL, so engine chunks parse as logic rather than megabytes of base64.
 - `examples/basic.tsx` wraps the component in a small `Stage`: on desktop the stage is laid out at the 1200px design
   width and scaled down to the container, on narrow viewports it falls back to the real width.
 - The 22 liquid-glass components share one implementation at `src/library/_shared/liquid-glass/`; their folders only
-  hold `Entry.tsx`, `meta.js`, `preview.tsx` and `examples/basic.tsx`.
+  hold `Entry.tsx`, `meta.js` and `examples/basic.tsx`.
 - Thumbnails use compressed posters from `public/leibox/<slug>.webp` instead of mounting dozens of Canvas / WebGL
   instances on listing pages. Each detail page still runs the live component.
-- `motion-runtime.ts` is skipped by the code viewer (`SKIP_FILES` in `registry.js`) because it is identical in every
-  folder; edit it in the component folder before copying a component out.
+- `motion-runtime.ts` is skipped by the code viewer (`SKIP_FILES` in `registry.js`).
 - Two packages (`otp-verification`, `share-invite`) reference internal modules that upstream does not ship, and ten
   page-level effects (`ascii-object`, `asciify`, `frost`, `glass`, `glass-object`, `glyph-rain`, `liquid-object`,
   `orbit-not-found`, `particle-object`, `particle-scroll`) expose no standalone React package, so those are not imported.
@@ -201,17 +204,18 @@ Targets for the production build (measured at 1440×1000, Chrome, software rende
 
 | Metric | Target | Current |
 | --- | --- | --- |
-| Initial JS | < 700 KB raw / < 180 KB gzip | ~665 KB / ~167 KB |
-| FCP / LCP | < 500 ms / < 1 s | ~164 ms / ~312 ms |
-| Main-thread long tasks on first load | 0 over 100 ms | 0 |
-| Source expand / tab switch | < 100 ms paint | ~67 ms / ~108 ms at 4× CPU throttle |
-| Route switch, first paint | < 100 ms | ~20–35 ms, 0–1 jank frames |
+| Initial JS | < 500 KB raw / < 150 KB gzip | ~443 KB / ~134 KB |
+| FCP / LCP | < 500 ms / < 1 s | ~210 ms / ~390 ms |
+| Main-thread long tasks on first load | no task > 100 ms | ~58 ms max |
+| Source expand / tab switch | < 100 ms unthrottled | ~21 ms / ~35 ms (4× CPU: ~70 ms / 100–170 ms) |
+| Route switch, first paint | < 100 ms | ~15–30 ms; demo ready ~0.36 s |
 
 How it is achieved:
 
-- **Sources on demand**: component sources use a lazy `?raw` glob (`SOURCE_LOADERS`) instead of eagerly embedding
-  every file. `SourcePanel` loads the selected file, caches it in a `WeakMap`, and prefetches on hover / idle;
-  `CodeBlock` tokenizes with `useDeferredValue` and keeps the last 24 highlighted files in an LRU cache.
+- **Sources on demand**: both component sources and example sources use lazy `?raw` globs (`SOURCE_LOADERS` /
+  `EXAMPLE_LOADERS`) instead of eagerly embedding every file. `SourcePanel` loads the selected file, caches it in a
+  `WeakMap`, and prefetches on hover / idle; `CodeBlock` tokenizes with `useDeferredValue` and keeps the last 24
+  highlighted files in an LRU cache. Usage snippets are derived only when copying or highlighting.
 - **Static thumbnails**: every component has `meta.poster` (LeiBox posters or generated stills), so listing pages
   never mount Canvas / WebGL previews. Gallery images use `loading="lazy"`, `decoding="async"` and the first row is
   `fetchPriority="high"`.
@@ -219,6 +223,9 @@ How it is achieved:
   deferred to `requestIdleCallback` so route transitions paint first.
 - **Intent prefetch**: hovering or focusing a gallery card, sidebar item, search result or related card warms that
   component's example module; route changes also reset scroll and play a 160 ms compositor-only fade.
+- **Lean payload**: engine base64 images/fonts are external files in `public/media/inline/`, unused `preview.*` files
+  were removed, the shared `motion-runtime.ts` is stored once, and 340 MB of upstream demo media was removed from
+  `public/` so production builds stay small.
 - `content-visibility: auto` on gallery cards skips layout/paint for offscreen rows; the broken hardcoded font
   preloads were removed (Vite already emits hashed font URLs from `fonts.css`).
 
@@ -227,9 +234,12 @@ How it is achieved:
 1. Create `src/library/<category>/<component>/`, e.g. `src/library/buttons/button/`.
 2. Drop the component file (and optional stylesheet) in — file tabs are generated from file names.
 3. Add runnable examples under `examples/`; each file is one example and one snippet.
-4. Add `meta.js` to control the display name, description, API table and related components.
-5. (Optional) Add `preview.jsx` and an entry in `src/library/popularity.js` to feature it on the homepage.
-6. Claim the next free number for its category in `src/library/numbers.js`, then run `npm run check:numbers`.
+4. Add `meta.js` to control the display name, description, API table and related components. Include
+   `poster: '/posters/<slug>.webp'` (or `/leibox/...`) so listing pages stay image-only.
+5. (Optional) Add an entry in `src/library/popularity.js` to feature it on the homepage. A `preview.jsx` is only
+   needed when no poster is supplied.
+6. Claim the next free number for its category in `src/library/numbers.js`.
+7. Run `npm run verify` (numbers + assets + production build).
 
 Nothing else to register: the sidebar, routes, demo area, API table, code viewer and copy buttons all
 pick the component up automatically.
@@ -307,6 +317,9 @@ Because routing is client-side, configure the host to rewrite unknown paths to `
 | `npm run dev` | Start the Vite dev server on port 5173 with HMR |
 | `npm run build` | Production build into `dist/` |
 | `npm run preview` | Preview the production build locally |
+| `npm run check:numbers` | Validate component number coverage, duplicates and prefix format |
+| `npm run check:assets` | Verify every `/media`, `/leibox`, `/posters` reference exists under `public/` |
+| `npm run verify` | Run both checks and a production build |
 
 ## Components at a Glance
 

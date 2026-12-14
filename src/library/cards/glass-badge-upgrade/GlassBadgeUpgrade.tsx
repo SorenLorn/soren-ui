@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountGlassBadgeUpgrade, type GlassBadgeUpgradeOptions } from "./GlassBadgeUpgradeEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function GlassBadgeUpgrade({ options, className }: { options?: GlassBadgeUpgradeOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

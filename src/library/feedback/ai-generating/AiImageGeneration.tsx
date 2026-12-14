@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountAiImageGeneration, type AiImageGenerationOptions } from "./AiImageGenerationEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function AiImageGeneration({ options, className }: { options?: AiImageGenerationOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

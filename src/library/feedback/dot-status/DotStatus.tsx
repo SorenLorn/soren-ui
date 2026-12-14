@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountDotStatus, type DotStatusOptions } from "./DotStatusEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function DotStatus({ options, className }: { options?: DotStatusOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountVoiceGlow, type VoiceGlowOptions } from "./VoiceGlowEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function VoiceGlow({ options, className }: { options?: VoiceGlowOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

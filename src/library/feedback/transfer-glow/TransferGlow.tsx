@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountTransferGlow, type TransferGlowOptions } from "./TransferGlowEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function TransferGlow({ options, className }: { options?: TransferGlowOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

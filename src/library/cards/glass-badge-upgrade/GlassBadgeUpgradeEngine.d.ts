@@ -1,4 +1,4 @@
-import type { MotionOptions, MotionController } from './motion-runtime';
+import type { MotionOptions, MotionController } from '../../_shared/motion-runtime';
 export type GlassBadgeUpgradeOptions = MotionOptions & {
   open?: boolean; paused?: boolean; locale?: 'en' | 'zh';
   title?: string; description?: string; primaryLabel?: string; secondaryLabel?: string;

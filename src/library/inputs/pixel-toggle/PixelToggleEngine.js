@@ -1,5 +1,5 @@
 // src/lib/motion-core/pixel-toggle.mjs
-import { createSurface } from "./motion-runtime";
+import { createSurface } from "../../_shared/motion-runtime";
 
 // src/lib/motion-core/pixel-toggle-glass.mjs
 var vertexShader = `#version 300 es

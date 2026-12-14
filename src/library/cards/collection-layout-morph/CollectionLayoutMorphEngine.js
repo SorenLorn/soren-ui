@@ -1,6 +1,6 @@
 // src/lib/motion-core/collection-layout-morph.mjs
 import { gsap } from "gsap";
-import { createSurface } from "./motion-runtime";
+import { createSurface } from "../../_shared/motion-runtime";
 function createCollectionLayoutMorph(target, initial, CSS2, markup) {
   const prefix = "clm-" + Math.random().toString(36).slice(2, 10);
   const scope = createSurface(target, { css: CSS2, markup: markup.replaceAll("$instance", prefix), width: 1280, height: 720 }, initial);

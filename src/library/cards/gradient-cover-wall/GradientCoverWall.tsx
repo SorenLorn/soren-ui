@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountGradientCoverWall, type GradientCoverWallOptions } from "./GradientCoverWallEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function GradientCoverWall({ options, className }: { options?: GradientCoverWallOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

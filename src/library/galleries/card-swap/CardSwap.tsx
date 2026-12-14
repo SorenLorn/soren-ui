@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountCardSwap, type CardSwapOptions } from "./CardSwapEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function CardSwap({ options, className }: { options?: CardSwapOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

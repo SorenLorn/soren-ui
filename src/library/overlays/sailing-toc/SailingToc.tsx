@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountSailingToc, type SailingTocOptions } from "./SailingTocEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function SailingToc({ options, className }: { options?: SailingTocOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

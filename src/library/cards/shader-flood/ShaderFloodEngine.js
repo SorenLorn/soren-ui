@@ -1,5 +1,5 @@
 // src/lib/motion-core/shader-flood.mjs
-import { createSurface } from "./motion-runtime";
+import { createSurface } from "../../_shared/motion-runtime";
 
 // src/lib/motion-core/shader-flood-renderer.mjs
 var VERTEX = `attribute vec2 position;varying vec2 uv;void main(){uv=position*.5+.5;gl_Position=vec4(position,0.,1.);}`;

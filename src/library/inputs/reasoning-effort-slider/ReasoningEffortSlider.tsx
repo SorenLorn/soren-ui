@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountReasoningEffortSlider, type ReasoningEffortSliderOptions } from "./ReasoningEffortSliderEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function ReasoningEffortSlider({ options, className }: { options?: ReasoningEffortSliderOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

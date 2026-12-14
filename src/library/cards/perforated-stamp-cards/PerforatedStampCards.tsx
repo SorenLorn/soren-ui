@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountPerforatedStampCards, type PerforatedStampCardsOptions } from "./PerforatedStampCardsEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function PerforatedStampCards({ options, className }: { options?: PerforatedStampCardsOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

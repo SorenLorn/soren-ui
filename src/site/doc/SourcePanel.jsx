@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import CodeBlock from '../CodeBlock';
 import CopyButton from '../CopyButton';
+import { extractSnippet } from '../../library/usage';
 
 /** 源码文本缓存：key 用 loader 函数本身，组件页卸载后也能被 WeakMap 回收 */
 const sourceCache = new WeakMap();
@@ -37,9 +38,17 @@ const prefetchSource = file => {
 
 /**
  * 受控的源码折叠面板：文件 Tab 由注册表派生（示例文件 → 组件源码 → 样式）
- * 组件源码按需加载：只有展开或预取时才请求，示例源码仍随注册表即时可用。
+ * 所有源码都按需加载：只有展开或预取时才请求；示例源码加载后再计算 JSX 片段高亮区间。
  */
-export default function SourcePanel({ files = [], expanded, onExpandedChange, activeFile, onActiveFileChange, highlightRange = null }) {
+export default function SourcePanel({
+  files = [],
+  expanded,
+  onExpandedChange,
+  activeFile,
+  onActiveFileChange,
+  highlightRange = null,
+  highlightExample = false
+}) {
   const [loaded, setLoaded] = useState({ code: '', status: 'idle' });
 
   const currentName = files.some(file => file.name === activeFile) ? activeFile : files[0]?.name;
@@ -68,6 +77,13 @@ export default function SourcePanel({ files = [], expanded, onExpandedChange, ac
       alive = false;
     };
   }, [expanded, current]);
+
+  // 示例文件加载完成后再定位 `return ( … )` 片段，供「源码」按钮与 #code= 深链高亮
+  const snippetRange = useMemo(() => {
+    if (!highlightExample || loaded.status !== 'ready' || !current?.example) return null;
+    const snippet = extractSnippet(loaded.code);
+    return snippet ? { start: snippet.startLine, end: snippet.endLine } : null;
+  }, [highlightExample, loaded, current]);
 
   if (files.length === 0) return null;
 
@@ -115,7 +131,7 @@ export default function SourcePanel({ files = [], expanded, onExpandedChange, ac
       {expanded && (
         <div className="sp-code">
           {loaded.status === 'ready' ? (
-            <CodeBlock code={loaded.code} lang={current?.lang} highlightRange={highlightRange} />
+            <CodeBlock code={loaded.code} lang={current?.lang} highlightRange={highlightRange ?? snippetRange} />
           ) : (
             <div className="sp-code-state" role="status" aria-live="polite">
               {loaded.status === 'error' ? '源码加载失败，请重试。' : '正在加载源码…'}

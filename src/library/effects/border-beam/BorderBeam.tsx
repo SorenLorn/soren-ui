@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountBorderBeam, type BorderBeamOptions } from "./BorderBeamEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function BorderBeam({ options, className }: { options?: BorderBeamOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

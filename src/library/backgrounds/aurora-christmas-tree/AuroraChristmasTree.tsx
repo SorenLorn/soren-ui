@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountAuroraChristmasTree, type AuroraChristmasTreeOptions } from "./AuroraChristmasTreeEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function AuroraChristmasTree({ options, className }: { options?: AuroraChristmasTreeOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

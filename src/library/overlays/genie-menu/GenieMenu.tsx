@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountGenieMenu, type GenieMenuOptions } from "./GenieMenuEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function GenieMenu({ options, className }: { options?: GenieMenuOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

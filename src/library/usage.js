@@ -22,37 +22,58 @@ const dedent = text => {
 };
 
 export function extractSnippet(code) {
-  const match = /\breturn\s*\(/.exec(code);
-  if (!match) return null;
+  // 优先从 export default 之后找返回，避免命中文件前面的辅助组件（如 Stage）
+  const exportIndex = code.search(/\bexport\s+default\b/);
 
-  const openIndex = match.index + match[0].length - 1;
-  let depth = 0;
-  let closeIndex = -1;
+  const scanFrom = from => {
+    const returnRe = /\breturn\s*\(/g;
+    returnRe.lastIndex = from;
+    let match;
 
-  for (let index = openIndex; index < code.length; index += 1) {
-    const char = code[index];
-    if (char === '(') depth += 1;
-    else if (char === ')') {
-      depth -= 1;
-      if (depth === 0) {
-        closeIndex = index;
-        break;
+    while ((match = returnRe.exec(code))) {
+      const openIndex = match.index + match[0].length - 1;
+
+      // 跳过 `return () => …` 这类清理函数/空返回，继续找真正的 JSX 返回
+      if (code.slice(openIndex + 1).trimStart().startsWith(')')) continue;
+
+      let depth = 0;
+      let closeIndex = -1;
+
+      for (let index = openIndex; index < code.length; index += 1) {
+        const char = code[index];
+        if (char === '(') depth += 1;
+        else if (char === ')') {
+          depth -= 1;
+          if (depth === 0) {
+            closeIndex = index;
+            break;
+          }
+        }
       }
+
+      if (closeIndex === -1) continue;
+
+      const openLine = lineOf(code, openIndex);
+      const closeLine = lineOf(code, closeIndex);
+      const inner = code.slice(openIndex + 1, closeIndex);
+
+      const range =
+        closeLine - 1 >= openLine + 1
+          ? { start: openLine + 1, end: closeLine - 1 }
+          : { start: openLine, end: closeLine };
+
+      return { code: dedent(inner), startLine: range.start, endLine: range.end };
     }
+
+    return null;
+  };
+
+  if (exportIndex >= 0) {
+    const preferred = scanFrom(exportIndex);
+    if (preferred) return preferred;
   }
 
-  if (closeIndex === -1) return null;
-
-  const openLine = lineOf(code, openIndex);
-  const closeLine = lineOf(code, closeIndex);
-  const inner = code.slice(openIndex + 1, closeIndex);
-
-  const range =
-    closeLine - 1 >= openLine + 1
-      ? { start: openLine + 1, end: closeLine - 1 }
-      : { start: openLine, end: closeLine };
-
-  return { code: dedent(inner), startLine: range.start, endLine: range.end };
+  return scanFrom(0);
 }
 
 export function buildUsage(code, snippet) {

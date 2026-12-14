@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountAlbumCoverTunnel, type AlbumCoverTunnelOptions } from "./AlbumCoverTunnelEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function AlbumCoverTunnel({ options, className }: { options?: AlbumCoverTunnelOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

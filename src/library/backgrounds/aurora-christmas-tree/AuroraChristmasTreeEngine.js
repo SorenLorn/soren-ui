@@ -117,7 +117,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 */
 
-import { createSurface } from './motion-runtime';
+import { createSurface } from '../../_shared/motion-runtime';
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';

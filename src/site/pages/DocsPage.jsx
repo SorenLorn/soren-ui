@@ -49,16 +49,17 @@ export default function DocsPage() {
               </li>
               <li>
                 用 <code className="sd-inline-code">meta.js</code> 覆盖显示名称、描述、状态与 API 表格数据（
-                <code className="sd-inline-code">props</code>），不写则用文件夹名推导。
+                <code className="sd-inline-code">props</code>），不写则用文件夹名推导；建议补上{' '}
+                <code className="sd-inline-code">poster</code> 静态图，让列表页保持纯图片渲染。
               </li>
               <li>
-                想让它出现在首页展示区，写一个 <code className="sd-inline-code">preview.jsx</code> 作为缩略展示，并在{' '}
-                <code className="sd-inline-code">src/library/popularity.js</code> 里补一条{' '}
-                <code className="sd-inline-code">usage</code>（决定首页排序）。
+                想让它出现在首页展示区，在 <code className="sd-inline-code">src/library/popularity.js</code> 里补一条{' '}
+                <code className="sd-inline-code">usage</code>（决定首页排序）；没有 poster 时才需要{' '}
+                <code className="sd-inline-code">preview.jsx</code>。
               </li>
               <li>
                 在 <code className="sd-inline-code">src/library/numbers.js</code> 里取该分类下一个空号登记编号，然后运行{' '}
-                <code className="sd-inline-code">npm run check:numbers</code> 校验。
+                <code className="sd-inline-code">npm run verify</code>（编号 + 资源 + 构建）。
               </li>
             </ul>
           </section>
@@ -105,7 +106,11 @@ export default function DocsPage() {
           <section className="sd-section">
             <h2 className="sd-h2">性能约定</h2>
             <ul className="sd-list">
-              <li>组件源码按需加载：展开源码或悬停文件 Tab 时才请求，加载后进入 WeakMap 缓存，空闲时预取当前组件。</li>
+              <li>组件源码与示例源码都按需加载：展开源码、切 Tab 或悬停时才请求，加载后进入 WeakMap 缓存，空闲时预取当前组件。</li>
+              <li>
+                引擎内嵌的 base64 图片 / 字体已抽到 <code className="sd-inline-code">public/media/inline/</code>；
+                站内资源由 <code className="sd-inline-code">npm run check:assets</code> 校验，避免出现 404。
+              </li>
               <li>
                 列表页只输出 <code className="sd-inline-code">meta.poster</code> 静态图；没有海报的组件才会在靠近视口时挂载实时预览，
                 并推迟到空闲帧，避免 Canvas / WebGL 阻塞首屏与路由切换。
@@ -123,7 +128,9 @@ export default function DocsPage() {
             <pre className="sd-code">{`npm run dev            # 本地开发
 npm run build          # 生产构建
 npm run preview        # 预览构建产物
-npm run check:numbers  # 校验组件编号`}</pre>
+npm run check:numbers  # 校验组件编号
+npm run check:assets   # 校验站内资源引用
+npm run verify         # 编号 + 资源 + 构建`}</pre>
             <ul className="sd-list">
               <li>
                 <code className="sd-inline-code">Ctrl / ⌘ + K</code>：打开全局搜索（↑↓ 选择，Enter 打开，Esc 关闭）

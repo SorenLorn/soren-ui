@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountInkSpreadCarousel, type InkSpreadCarouselOptions } from "./InkSpreadCarouselEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function InkSpreadCarousel({ options, className }: { options?: InkSpreadCarouselOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

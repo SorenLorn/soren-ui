@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountFluidTooltip, type FluidTooltipOptions } from "./FluidTooltipEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function FluidTooltip({ options, className }: { options?: FluidTooltipOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

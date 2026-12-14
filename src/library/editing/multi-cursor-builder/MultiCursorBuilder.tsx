@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountMultiCursorBuilder, type MultiCursorBuilderOptions } from "./MultiCursorBuilderEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function MultiCursorBuilder({ options, className }: { options?: MultiCursorBuilderOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

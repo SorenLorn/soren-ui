@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountBrandLineCards, type BrandLineCardsOptions } from "./BrandLineCardsEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function BrandLineCards({ options, className }: { options?: BrandLineCardsOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountSoftActionWheel, type SoftActionWheelOptions } from "./SoftActionWheelEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function SoftActionWheel({ options, className }: { options?: SoftActionWheelOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

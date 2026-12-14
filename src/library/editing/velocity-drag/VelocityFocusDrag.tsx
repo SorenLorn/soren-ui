@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountVelocityFocusDrag, type VelocityFocusDragOptions } from "./VelocityFocusDragEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function VelocityFocusDrag({ options, className }: { options?: VelocityFocusDragOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

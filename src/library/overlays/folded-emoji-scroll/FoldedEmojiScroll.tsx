@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountFoldedEmojiScroll, type FoldedEmojiScrollOptions } from "./FoldedEmojiScrollEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function FoldedEmojiScroll({ options, className }: { options?: FoldedEmojiScrollOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

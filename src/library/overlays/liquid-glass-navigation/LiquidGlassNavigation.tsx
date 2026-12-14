@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountLiquidGlassNavigation, type LiquidGlassNavigationOptions } from "./LiquidGlassNavigationEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function LiquidGlassNavigation({ options, className }: { options?: LiquidGlassNavigationOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

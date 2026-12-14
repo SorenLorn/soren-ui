@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountGlassTabMenu, type GlassTabMenuOptions } from "./GlassTabMenuEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function GlassTabMenu({ options, className }: { options?: GlassTabMenuOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

@@ -1,5 +1,5 @@
 // src/lib/motion-core/blister-dropdown.mjs
-import { createSurface } from "./motion-runtime";
+import { createSurface } from "../../_shared/motion-runtime";
 var values = ["all", "open", "closed"];
 var defaultCounts = { all: 7, open: 4, closed: 3 };
 var accents = { all: "#1a56ff", open: "#eba428", closed: "#769a66" };

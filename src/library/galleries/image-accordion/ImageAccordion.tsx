@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountImageAccordion, type ImageAccordionOptions } from "./ImageAccordionEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function ImageAccordion({ options, className }: { options?: ImageAccordionOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

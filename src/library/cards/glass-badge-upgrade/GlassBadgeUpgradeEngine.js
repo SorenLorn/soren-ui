@@ -1,6 +1,6 @@
 // src/lib/motion-core/glass-badge-upgrade.mjs
 import * as THREE from "hanging-gallery-three";
-import { createSurface } from "./motion-runtime";
+import { createSurface } from "../../_shared/motion-runtime";
 function createGlassBadgeUpgrade(target, initial, css, markup) {
   const surface = createSurface(target, { markup, css, width: 640, height: 640, responsive: true }, initial);
   const { element, document, window, on, ResizeObserver } = surface;

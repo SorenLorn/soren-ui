@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountFocusSwitch, type FocusSwitchOptions } from "./FocusSwitchEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function FocusSwitch({ options, className }: { options?: FocusSwitchOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

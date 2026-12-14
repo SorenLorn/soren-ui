@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountStatusPicker, type StatusPickerOptions } from "./StatusPickerEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function StatusPicker({ options, className }: { options?: StatusPickerOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

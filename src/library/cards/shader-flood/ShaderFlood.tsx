@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountShaderFlood, type ShaderFloodOptions } from "./ShaderFloodEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function ShaderFlood({ options, className }: { options?: ShaderFloodOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

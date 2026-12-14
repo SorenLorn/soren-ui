@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountBlueFlutedGlass, type BlueFlutedGlassOptions } from "./BlueFlutedGlassEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function BlueFlutedGlass({ options, className }: { options?: BlueFlutedGlassOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

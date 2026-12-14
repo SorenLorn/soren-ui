@@ -70,6 +70,7 @@ export default function ComponentPage() {
   const [sourceOpen, setSourceOpen] = useState(false);
   const [sourceFile, setSourceFile] = useState(null);
   const [highlightRange, setHighlightRange] = useState(null);
+  const [highlightExample, setHighlightExample] = useState(false);
   const [scrollNonce, setScrollNonce] = useState(0);
 
   const related = useMemo(() => {
@@ -110,13 +111,15 @@ export default function ComponentPage() {
     setSourceOpen(false);
     setSourceFile(null);
     setHighlightRange(null);
+    setHighlightExample(false);
 
     const hash = window.location.hash;
     const codeFile = hash.startsWith('#code=') ? decodeURIComponent(hash.slice(6)) : null;
     const targetFile = codeFile ? component.codeFiles.find(file => file.name === codeFile) : null;
     if (targetFile) {
       setSourceFile(targetFile.name);
-      setHighlightRange(targetFile.range ?? null);
+      setHighlightRange(null);
+      setHighlightExample(Boolean(targetFile.example));
       setSourceOpen(true);
       setScrollNonce(count => count + 1);
     }
@@ -172,6 +175,8 @@ export default function ComponentPage() {
   const showSource = (file, range) => {
     setSourceFile(file);
     setHighlightRange(range ?? null);
+    // 示例文件加载后再定位 return ( … ) 片段；显式传入 range 时以 range 为准
+    setHighlightExample(!range && component.examples.some(example => example.file === file));
     setSourceOpen(true);
     setScrollNonce(count => count + 1);
     window.history.replaceState(null, '', `#code=${encodeURIComponent(file)}`);
@@ -253,9 +258,11 @@ export default function ComponentPage() {
             onExpandedChange={setSourceOpen}
             activeFile={sourceFile}
             highlightRange={highlightRange}
+            highlightExample={highlightExample}
             onActiveFileChange={file => {
               setSourceFile(file);
               setHighlightRange(null);
+              setHighlightExample(false);
             }}
           />
         </section>

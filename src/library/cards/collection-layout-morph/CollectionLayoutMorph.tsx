@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountCollectionLayoutMorph, type CollectionLayoutMorphOptions } from "./CollectionLayoutMorphEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function CollectionLayoutMorph({ options, className }: { options?: CollectionLayoutMorphOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

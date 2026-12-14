@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountBotAvatars, type BotAvatarsOptions } from "./BotAvatarsEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function BotAvatars({ options, className }: { options?: BotAvatarsOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

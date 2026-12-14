@@ -44,7 +44,7 @@ SOFTWARE.
  */
 // src/lib/motion-core/notes-text-color.mjs
 import { gsap } from "gsap";
-import { createSurface } from "./motion-runtime";
+import { createSurface } from "../../_shared/motion-runtime";
 
 // src/data/notes-text-color.mjs
 var NOTES_TEXT = [

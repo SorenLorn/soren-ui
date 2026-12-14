@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountBrandPosterCards, type BrandPosterCardsOptions } from "./BrandPosterCardsEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function BrandPosterCards({ options, className }: { options?: BrandPosterCardsOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

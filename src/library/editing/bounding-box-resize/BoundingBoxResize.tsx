@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { mountBoundingBoxResize, type BoundingBoxResizeOptions } from "./BoundingBoxResizeEngine.js";
-import type { MotionController } from "./motion-runtime";
+import type { MotionController } from "../../_shared/motion-runtime";
 
 export function BoundingBoxResize({ options, className }: { options?: BoundingBoxResizeOptions; className?: string }) {
   const host = useRef<HTMLDivElement>(null);

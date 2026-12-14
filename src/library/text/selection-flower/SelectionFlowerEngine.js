@@ -1,5 +1,5 @@
 // src/lib/motion-core/selection-flower.mjs
-import { createSurface } from "./motion-runtime";
+import { createSurface } from "../../_shared/motion-runtime";
 function createSelectionFlower(target, options, css, markup) {
   const scope = createSurface(target, { css, markup, width: 822, height: 720 }, options);
   const { root, on } = scope, doc = target.ownerDocument, win = doc.defaultView;
