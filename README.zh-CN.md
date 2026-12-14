@@ -308,11 +308,23 @@ npx wrangler deploy
 | 命令 | 说明 |
 | --- | --- |
 | `npm run dev` | 启动 Vite 开发服务器（端口 5173，带 HMR） |
-| `npm run build` | 生产构建到 `dist/` |
+| `npm run generate:sitemap` | 重新生成 `public/sitemap.xml` 并更新 `robots.txt` 中的 Sitemap 行 |
+| `npm run build` | 生产构建到 `dist/`（会先执行 `generate:sitemap`） |
 | `npm run preview` | 本地预览生产构建 |
+| `npm run lint` | 对自有站点代码、注册表工具、测试与脚本运行 ESLint |
+| `npm test` | 用 Node 内置测试运行器验证纯函数 |
 | `npm run check:numbers` | 校验组件编号的覆盖、重复与前缀格式 |
 | `npm run check:assets` | 校验 `/media`、`/leibox`、`/posters` 等站内资源引用在 `public/` 下都存在 |
-| `npm run verify` | 依次运行编号校验、资源校验与生产构建 |
+| `npm run verify` | 依次运行编号校验、资源校验、lint、测试与生产构建 |
+
+CI（`.github/workflows/ci.yml`）会在推送到 `main` 和 Pull Request 时执行 `npm run verify`。vendor 代码拆为
+`vendor-react`、`vendor-router`、`vendor-icons` 三个 chunk，便于长期缓存。
+
+## 部署与 SEO
+
+部署域名写在 `SITE.siteUrl`（`src/site/config.js`）或通过 `SITE_URL` 环境变量覆盖；它用于 canonical、
+Open Graph / Twitter 标签与 `sitemap.xml`。默认值是占位地址 `https://soren-ui.example.com`，部署前请替换。
+`usePageMeta` 在浏览器里更新各路由的元数据，`index.html` 保留静态兜底标签供不执行 JS 的抓取器读取。
 
 ## 组件一览
 

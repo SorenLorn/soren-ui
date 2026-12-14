@@ -326,11 +326,24 @@ Because routing is client-side, configure the host to rewrite unknown paths to `
 | Command | Description |
 | --- | --- |
 | `npm run dev` | Start the Vite dev server on port 5173 with HMR |
-| `npm run build` | Production build into `dist/` |
+| `npm run generate:sitemap` | Regenerate `public/sitemap.xml` and the `robots.txt` sitemap line |
+| `npm run build` | Production build into `dist/` (runs `generate:sitemap` first) |
 | `npm run preview` | Preview the production build locally |
+| `npm run lint` | ESLint over first-party site code, registry utilities, tests and scripts |
+| `npm test` | Node's built-in test runner for the pure utilities |
 | `npm run check:numbers` | Validate component number coverage, duplicates and prefix format |
 | `npm run check:assets` | Verify every `/media`, `/leibox`, `/posters` reference exists under `public/` |
-| `npm run verify` | Run both checks and a production build |
+| `npm run verify` | Run both checks, lint, tests and a production build |
+
+CI (`.github/workflows/ci.yml`) runs `npm run verify` on pushes to `main` and on pull requests. Vendor code is split
+into `vendor-react`, `vendor-router` and `vendor-icons` chunks for long-term caching.
+
+## Deployment & SEO
+
+Set the deployment origin in `SITE.siteUrl` (`src/site/config.js`) or via the `SITE_URL` environment variable; it is
+used for canonical URLs, Open Graph / Twitter tags and `sitemap.xml`. The default value is a placeholder
+(`https://soren-ui.example.com`) — replace it before deploying. `usePageMeta` updates per-route metadata in the
+browser, and `index.html` ships static fallback tags for crawlers that do not execute JavaScript.
 
 ## Components at a Glance
 

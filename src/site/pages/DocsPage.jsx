@@ -136,13 +136,24 @@ export default function DocsPage() {
           </section>
 
           <section className="sd-section">
+            <h2 className="sd-h2">部署与 SEO</h2>
+            <p className="sd-p">
+              构建前会自动生成 <code className="sd-inline-code">public/sitemap.xml</code> 并更新 robots.txt；canonical 与
+              OG / Twitter 标签使用 <code className="sd-inline-code">SITE.siteUrl</code>（当前 {SITE.siteUrl}），
+              部署前请改成实际域名，或用 <code className="sd-inline-code">SITE_URL</code> 环境变量覆盖。
+            </p>
+          </section>
+
+          <section className="sd-section">
             <h2 className="sd-h2">命令与快捷键</h2>
             <pre className="sd-code">{`npm run dev            # 本地开发
-npm run build          # 生产构建
+npm run build          # 生成 sitemap + 生产构建
 npm run preview        # 预览构建产物
+npm run lint           # ESLint 自有代码
+npm test               # 纯函数单元测试
 npm run check:numbers  # 校验组件编号
 npm run check:assets   # 校验站内资源引用
-npm run verify         # 编号 + 资源 + 构建`}</pre>
+npm run verify         # 编号 + 资源 + lint + 测试 + 构建`}</pre>
             <ul className="sd-list">
               <li>
                 <code className="sd-inline-code">Ctrl / ⌘ + K</code>：打开全局搜索（↑↓ 选择，Enter 打开，Esc 关闭）

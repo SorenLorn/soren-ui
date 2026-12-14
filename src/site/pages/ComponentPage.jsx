@@ -162,7 +162,12 @@ export default function ComponentPage() {
   // 组件不存在时交给 NotFoundPage 设置标题，避免父级覆盖
   usePageMeta(
     component
-      ? { title: `${component.name} · Soren UI`, description: component.description || 'Soren UI 组件文档' }
+      ? {
+          title: `${component.name} · Soren UI`,
+          description: component.description || 'Soren UI 组件文档',
+          image: component.poster,
+          url: component.path
+        }
       : { title: null, description: null }
   );
 
