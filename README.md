@@ -17,8 +17,8 @@ the source viewer and the copy buttons without touching any manifest.
 | --- | --- |
 | **Zero-config registry** | `import.meta.glob` scans `src/library/**` at build time. Add files, get a page. |
 | **Live examples** | Every example under `examples/` is a real, runnable ES module rendered in an isolated stage. |
-| **Source viewer** | File tabs per component (examples → component → styles) with syntax highlighting and usage-snippet focus. |
-| **Copy to clipboard** | "Copy usage" copies `imports + JSX` for stateless examples and the whole file as soon as a hook (built-in or custom) is involved. |
+| **Source viewer** | File tabs per component (examples → component → styles), a React / Vue framework switch, syntax highlighting and usage-snippet focus. |
+| **Copy to clipboard** | "Copy usage" and source "Copy" follow the selected framework (React TSX or Vue SFC). React copies `imports + JSX` for stateless examples and the whole file when hooks are involved. |
 | **API tables** | `meta.js` supplies name, description, status, `props` and `related`, rendered as a typed prop table. |
 | **Instant search** | Filter components by name, category or description with `Ctrl / ⌘ + K`. |
 | **Dark first** | Dark theme by default, light theme available; toggle with the navbar button or press `D` / `T`. |
@@ -212,10 +212,11 @@ Targets for the production build (measured at 1440×1000, Chrome, software rende
 
 How it is achieved:
 
-- **Sources on demand**: both component sources and example sources use lazy `?raw` globs (`SOURCE_LOADERS` /
-  `EXAMPLE_LOADERS`) instead of eagerly embedding every file. `SourcePanel` loads the selected file, caches it in a
-  `WeakMap`, and prefetches on hover / idle; `CodeBlock` tokenizes with `useDeferredValue` and keeps the last 24
-  highlighted files in an LRU cache. Usage snippets are derived only when copying or highlighting.
+- **Sources on demand**: component sources, example sources and Vue SFCs (`VUE_SOURCES`) use lazy `?raw` globs
+  instead of eagerly embedding every file. `SourcePanel` loads the selected file, caches it in a `WeakMap`, and
+  prefetches on hover / idle; `CodeBlock` tokenizes with `useDeferredValue` and keeps the last 24 highlighted files
+  in an LRU cache. Usage snippets are derived only when copying or highlighting. Switching the framework selector
+  between React and Vue swaps the file tabs, code block and copy payload without a page reload.
 - **Static thumbnails**: every component has `meta.poster` (LeiBox posters or generated stills), so listing pages
   never mount Canvas / WebGL previews. Gallery images use `loading="lazy"`, `decoding="async"` and the first row is
   `fetchPriority="high"`.
@@ -250,7 +251,9 @@ How it is achieved:
 5. (Optional) Add an entry in `src/library/popularity.js` to feature it on the homepage. A `preview.jsx` is only
    needed when no poster is supplied.
 6. Claim the next free number for its category in `src/library/numbers.js`.
-7. Run `npm run verify` (numbers + assets + production build).
+7. Generate its Vue files with `npm run generate:vue` (fetches upstream Vue SFCs for LeiBox components; falls back to
+   a generic wrapper or placeholder for first-party ones).
+8. Run `npm run verify` (numbers + assets + Vue check + lint + tests + production build).
 
 Nothing else to register: the sidebar, routes, demo area, API table, code viewer and copy buttons all
 pick the component up automatically.
@@ -327,13 +330,15 @@ Because routing is client-side, configure the host to rewrite unknown paths to `
 | --- | --- |
 | `npm run dev` | Start the Vite dev server on port 5173 with HMR |
 | `npm run generate:sitemap` | Regenerate `public/sitemap.xml` and the `robots.txt` sitemap line |
+| `npm run generate:vue` | Generate `vue/<Name>.vue` and `vue/basic.vue` for components (network fetch for LeiBox Vue SFCs) |
 | `npm run build` | Production build into `dist/` (runs `generate:sitemap` first) |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | ESLint over first-party site code, registry utilities, tests and scripts |
 | `npm test` | Node's built-in test runner for the pure utilities |
 | `npm run check:numbers` | Validate component number coverage, duplicates and prefix format |
 | `npm run check:assets` | Verify every `/media`, `/leibox`, `/posters` reference exists under `public/` |
-| `npm run verify` | Run both checks, lint, tests and a production build |
+| `npm run check:vue` | Verify every component has a Vue SFC and `vue/basic.vue` example |
+| `npm run verify` | Run all checks, lint, tests and a production build |
 
 CI (`.github/workflows/ci.yml`) runs `npm run verify` on pushes to `main` and on pull requests. Vendor code is split
 into `vendor-react`, `vendor-router` and `vendor-icons` chunks for long-term caching.

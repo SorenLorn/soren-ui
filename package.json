@@ -9,11 +9,13 @@
     "build": "vite build",
     "preview": "vite preview",
     "generate:sitemap": "node scripts/generate-sitemap.mjs",
+    "generate:vue": "node scripts/generate-vue-sources.mjs",
     "lint": "eslint .",
     "test": "node --test tests/*.test.mjs",
     "check:numbers": "node scripts/check-numbers.mjs",
     "check:assets": "node scripts/check-assets.mjs",
-    "verify": "npm run check:numbers && npm run check:assets && npm run lint && npm test && npm run build"
+    "check:vue": "node scripts/check-vue.mjs",
+    "verify": "npm run check:numbers && npm run check:assets && npm run check:vue && npm run lint && npm test && npm run build"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

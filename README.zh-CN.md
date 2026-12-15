@@ -14,8 +14,8 @@ Soren UI 是一套自建组件库，并附带承载它的文档站点。所有�
 | --- | --- |
 | **零配置注册** | 构建期用 `import.meta.glob` 扫描 `src/library/**`，放文件即出页面。 |
 | **可运行示例** | `examples/` 下每个文件都是一个真实可运行的 ES 模块，在独立舞台中渲染。 |
-| **源码查看** | 每个组件按文件生成 Tab（示例 → 组件 → 样式），带语法高亮与用法片段定位。 |
-| **一键复制** | 「复制用法」在示例无本地状态时复制 `import + JSX`，出现 hook（内置或自定义）时复制整份文件以保证可运行。 |
+| **源码查看** | 每个组件按文件生成 Tab（示例 → 组件 → 样式），支持 React / Vue 框架切换、语法高亮与用法片段定位。 |
+| **一键复制** | 「复制用法」与源码区「复制」都会跟随当前所选框架（React TSX 或 Vue SFC）；React 下无状态示例复制 `import + JSX`，出现 hook 时复制整份文件。 |
 | **API 表格** | `meta.js` 提供名称、描述、状态、`props` 与 `related`，渲染为带类型的属性表。 |
 | **即时搜索** | `Ctrl / ⌘ + K` 按名称、分类或描述筛选组件。 |
 | **深色优先** | 默认深色主题，可切换浅色；按 `D` / `T` 也可切换。 |
@@ -203,9 +203,10 @@ export default function ButtonBasic() {
 
 实现方式：
 
-- **源码按需加载**：组件源码与示例源码都改用惰性 `?raw` glob（`SOURCE_LOADERS` / `EXAMPLE_LOADERS`），
-  不再把任何文件塞进首屏；`SourcePanel` 选中文件时才加载并写入 `WeakMap` 缓存，悬停 / 空闲时预取；
-  `CodeBlock` 用 `useDeferredValue` 分词，并保留最近 24 份文件的行缓存（LRU）；用法片段只在复制或高亮时计算。
+- **源码按需加载**：组件源码、示例源码与 Vue SFC（`VUE_SOURCES`）都使用惰性 `?raw` glob，不再把任何文件
+  塞进首屏；`SourcePanel` 选中文件时才加载并写入 `WeakMap` 缓存，悬停 / 空闲时预取；`CodeBlock` 用
+  `useDeferredValue` 分词，并保留最近 24 份文件的行缓存（LRU）；用法片段只在复制或高亮时计算。
+  源码区右上角可在 React 与 Vue 间切换，文件 Tab、代码与复制内容同步更新且不刷新页面。
 - **全静态缩略图**：所有组件都有 `meta.poster`（LeiBox 海报或自建组件生成的静态图），列表页完全不启动
   Canvas / WebGL；图片 `loading="lazy"`、`decoding="async"`，首行 `fetchPriority="high"`。
 - **视口内才挂载实时预览**：没有海报的组件靠近视口才加载，并推迟到 `requestIdleCallback`，让路由首帧先绘制。
@@ -234,7 +235,8 @@ export default function ButtonBasic() {
    让列表页保持纯图片渲染。
 5. （可选）在 `src/library/popularity.js` 补一条权重，让组件出现在首页展示区；只有不提供 poster 时才需要 `preview.jsx`。
 6. 在 `src/library/numbers.js` 取该分类下一个空号登记编号。
-7. 运行 `npm run verify`（编号校验 + 资源校验 + 生产构建）。
+7. 运行 `npm run generate:vue` 生成 Vue 文件（LeiBox 组件会抓取上游 Vue SFC，自建组件回退为通用包装或占位）。
+8. 运行 `npm run verify`（编号校验 + 资源校验 + Vue 校验 + lint + 测试 + 生产构建）。
 
 其余无需登记：侧栏、路由、示例区、API 表格、源码区与复制按钮都会自动生效。
 
@@ -311,11 +313,13 @@ npx wrangler deploy
 | `npm run generate:sitemap` | 重新生成 `public/sitemap.xml` 并更新 `robots.txt` 中的 Sitemap 行 |
 | `npm run build` | 生产构建到 `dist/`（会先执行 `generate:sitemap`） |
 | `npm run preview` | 本地预览生产构建 |
+| `npm run generate:vue` | 为组件生成 `vue/<Name>.vue` 与 `vue/basic.vue`（LeiBox 组件会联网抓取上游 Vue SFC） |
 | `npm run lint` | 对自有站点代码、注册表工具、测试与脚本运行 ESLint |
 | `npm test` | 用 Node 内置测试运行器验证纯函数 |
 | `npm run check:numbers` | 校验组件编号的覆盖、重复与前缀格式 |
 | `npm run check:assets` | 校验 `/media`、`/leibox`、`/posters` 等站内资源引用在 `public/` 下都存在 |
-| `npm run verify` | 依次运行编号校验、资源校验、lint、测试与生产构建 |
+| `npm run check:vue` | 校验每个组件都有组件 SFC 与 `vue/basic.vue` 示例 |
+| `npm run verify` | 依次运行所有校验、lint、测试与生产构建 |
 
 CI（`.github/workflows/ci.yml`）会在推送到 `main` 和 Pull Request 时执行 `npm run verify`。vendor 代码拆为
 `vendor-react`、`vendor-router`、`vendor-icons` 三个 chunk，便于长期缓存。

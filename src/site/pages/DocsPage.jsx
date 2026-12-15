@@ -46,6 +46,7 @@ export default function DocsPage() {
               <li>
                 示例卡「源码」会定位到对应文件并高亮 <code className="sd-inline-code">return ( … )</code> 之间的用法片段；
                 「复制用法」在示例无本地状态时复制「import + 片段」，出现 hook（内置或自定义）时复制整份文件以保证可运行。
+                源码区右上角可切换 React / Vue：Vue 模式下 Tab、代码与复制内容都会切换为 <code className="sd-inline-code">vue/*.vue</code>。
               </li>
               <li>
                 用 <code className="sd-inline-code">meta.js</code> 覆盖显示名称、描述、状态与 API 表格数据（
@@ -58,8 +59,9 @@ export default function DocsPage() {
                 <code className="sd-inline-code">preview.jsx</code>。
               </li>
               <li>
-                在 <code className="sd-inline-code">src/library/numbers.js</code> 里取该分类下一个空号登记编号，然后运行{' '}
-                <code className="sd-inline-code">npm run verify</code>（编号 + 资源 + 构建）。
+                在 <code className="sd-inline-code">src/library/numbers.js</code> 里取该分类下一个空号登记编号，运行{' '}
+                <code className="sd-inline-code">npm run generate:vue</code> 生成 Vue 文件，再运行{' '}
+                <code className="sd-inline-code">npm run verify</code>（编号 + 资源 + Vue + lint + 测试 + 构建）。
               </li>
             </ul>
           </section>
@@ -120,6 +122,10 @@ export default function DocsPage() {
             <ul className="sd-list">
               <li>组件源码与示例源码都按需加载：展开源码、切 Tab 或悬停时才请求，加载后进入 WeakMap 缓存，空闲时预取当前组件。</li>
               <li>
+                Vue 源码（<code className="sd-inline-code">vue/*.vue</code>）同样惰性加载，React 模式下不会产生额外请求；
+                切换框架只更新局部状态，不刷新页面。
+              </li>
+              <li>
                 引擎内嵌的 base64 图片 / 字体已抽到 <code className="sd-inline-code">public/media/inline/</code>；
                 站内资源由 <code className="sd-inline-code">npm run check:assets</code> 校验，避免出现 404。
               </li>
@@ -149,11 +155,13 @@ export default function DocsPage() {
             <pre className="sd-code">{`npm run dev            # 本地开发
 npm run build          # 生成 sitemap + 生产构建
 npm run preview        # 预览构建产物
+npm run generate:vue   # 生成 Vue 源码
 npm run lint           # ESLint 自有代码
 npm test               # 纯函数单元测试
 npm run check:numbers  # 校验组件编号
 npm run check:assets   # 校验站内资源引用
-npm run verify         # 编号 + 资源 + lint + 测试 + 构建`}</pre>
+npm run check:vue      # 校验 Vue 源码完整性
+npm run verify         # 全部校验 + lint + 测试 + 构建`}</pre>
             <ul className="sd-list">
               <li>
                 <code className="sd-inline-code">Ctrl / ⌘ + K</code>：打开全局搜索（↑↓ 选择，Enter 打开，Esc 关闭）

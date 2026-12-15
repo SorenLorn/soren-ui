@@ -51,7 +51,7 @@ export default function SourcePanel({
   framework = 'react',
   onFrameworkChange
 }) {
-  const [loaded, setLoaded] = useState({ code: '', status: 'idle' });
+  const [loaded, setLoaded] = useState({ code: '', status: 'idle', name: null });
 
   const currentName = files.some(file => file.name === activeFile) ? activeFile : files[0]?.name;
   const current = files.find(file => file.name === currentName) ?? files[0];
@@ -59,20 +59,21 @@ export default function SourcePanel({
   useEffect(() => {
     if (!expanded || !current) return undefined;
 
+    const name = current.name;
     const cached = current.code ?? sourceCache.get(current.load);
     if (cached != null) {
-      setLoaded({ code: cached, status: 'ready' });
+      setLoaded({ code: cached, status: 'ready', name });
       return undefined;
     }
 
     let alive = true;
-    setLoaded({ code: '', status: 'loading' });
+    setLoaded({ code: '', status: 'loading', name });
     loadSource(current)
       .then(code => {
-        if (alive) setLoaded({ code, status: 'ready' });
+        if (alive) setLoaded({ code, status: 'ready', name });
       })
       .catch(() => {
-        if (alive) setLoaded({ code: '', status: 'error' });
+        if (alive) setLoaded({ code: '', status: 'error', name });
       });
 
     return () => {
@@ -80,12 +81,15 @@ export default function SourcePanel({
     };
   }, [expanded, current]);
 
+  const ready = loaded.status === 'ready' && loaded.name === currentName;
+  const errored = loaded.status === 'error' && loaded.name === currentName;
+
   // 示例文件加载完成后再定位 `return ( … )` 片段，供「源码」按钮与 #code= 深链高亮
   const snippetRange = useMemo(() => {
-    if (!highlightExample || loaded.status !== 'ready' || !current?.example) return null;
+    if (!highlightExample || !ready || !current?.example) return null;
     const snippet = extractSnippet(loaded.code);
     return snippet ? { start: snippet.startLine, end: snippet.endLine } : null;
-  }, [highlightExample, loaded, current]);
+  }, [highlightExample, ready, loaded, current]);
 
   if (files.length === 0) return null;
 
@@ -126,7 +130,7 @@ export default function SourcePanel({
             </select>
             <ChevronDown size={12} aria-hidden="true" />
           </label>
-          {expanded && current && loaded.status === 'ready' && <CopyButton text={loaded.code} />}
+          {expanded && current && ready && <CopyButton text={loaded.code} />}
           <button
             type="button"
             className="sp-toggle"
@@ -143,11 +147,16 @@ export default function SourcePanel({
 
       {expanded && (
         <div className="sp-code">
-          {loaded.status === 'ready' ? (
-            <CodeBlock code={loaded.code} lang={current?.lang} highlightRange={highlightRange ?? snippetRange} />
+          {ready ? (
+            <CodeBlock
+              key={`${framework}:${currentName}`}
+              code={loaded.code}
+              lang={current?.lang}
+              highlightRange={highlightRange ?? snippetRange}
+            />
           ) : (
             <div className="sp-code-state" role="status" aria-live="polite">
-              {loaded.status === 'error' ? '源码加载失败，请重试。' : '正在加载源码…'}
+              {errored ? '源码加载失败，请重试。' : '正在加载源码…'}
             </div>
           )}
         </div>
