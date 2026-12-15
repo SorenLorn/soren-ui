@@ -46,7 +46,8 @@ export default function DocsPage() {
               <li>
                 示例卡「源码」会定位到对应文件并高亮 <code className="sd-inline-code">return ( … )</code> 之间的用法片段；
                 「复制用法」在示例无本地状态时复制「import + 片段」，出现 hook（内置或自定义）时复制整份文件以保证可运行。
-                源码区右上角可切换 React / Vue：Vue 模式下 Tab、代码与复制内容都会切换为 <code className="sd-inline-code">vue/*.vue</code>。
+                源码区默认展开，右上角的 React / Vue 图标切换控件可随时切换格式：Vue 模式下 Tab、代码与复制内容都会更新为
+                <code className="sd-inline-code">vue/*.vue</code>，面板保持展开。
               </li>
               <li>
                 用 <code className="sd-inline-code">meta.js</code> 覆盖显示名称、描述、状态与 API 表格数据（

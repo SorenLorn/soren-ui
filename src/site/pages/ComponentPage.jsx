@@ -67,7 +67,7 @@ export default function ComponentPage() {
   const component = findComponent(categorySlug, componentSlug);
   const owner = useMemo(() => findComponentBySlug(componentSlug), [componentSlug]);
 
-  const [sourceOpen, setSourceOpen] = useState(false);
+  const [sourceOpen, setSourceOpen] = useState(true);
   const [sourceFile, setSourceFile] = useState(null);
   const [highlightRange, setHighlightRange] = useState(null);
   const [highlightExample, setHighlightExample] = useState(false);
@@ -109,7 +109,8 @@ export default function ComponentPage() {
   useEffect(() => {
     if (!component) return;
 
-    setSourceOpen(false);
+    // 源码区默认展开，切换组件后保持展开，直接看到新组件的代码
+    setSourceOpen(true);
     setSourceFile(null);
     setHighlightRange(null);
     setHighlightExample(false);
@@ -184,9 +185,15 @@ export default function ComponentPage() {
     const files = next === 'vue' ? component?.vueFiles : component?.codeFiles;
 
     setFramework(next);
+    setSourceOpen(true);
     setSourceFile(files?.[0]?.name ?? null);
     setHighlightRange(null);
     setHighlightExample(false);
+  };
+
+  const prefetchFramework = next => {
+    const files = next === 'vue' ? component?.vueFiles : component?.codeFiles;
+    files?.[0]?.load?.().catch(() => {});
   };
 
   const showSource = (file, range) => {
@@ -277,6 +284,7 @@ export default function ComponentPage() {
             activeFile={sourceFile}
             framework={framework}
             onFrameworkChange={changeFramework}
+            prefetchFramework={prefetchFramework}
             highlightRange={highlightRange}
             highlightExample={highlightExample}
             onActiveFileChange={file => {

@@ -17,7 +17,7 @@ the source viewer and the copy buttons without touching any manifest.
 | --- | --- |
 | **Zero-config registry** | `import.meta.glob` scans `src/library/**` at build time. Add files, get a page. |
 | **Live examples** | Every example under `examples/` is a real, runnable ES module rendered in an isolated stage. |
-| **Source viewer** | File tabs per component (examples → component → styles), a React / Vue framework switch, syntax highlighting and usage-snippet focus. |
+| **Source viewer** | Expanded-by-default source panel with file tabs, an icon + label React / Vue switch, syntax highlighting and usage-snippet focus. |
 | **Copy to clipboard** | "Copy usage" and source "Copy" follow the selected framework (React TSX or Vue SFC). React copies `imports + JSX` for stateless examples and the whole file when hooks are involved. |
 | **API tables** | `meta.js` supplies name, description, status, `props` and `related`, rendered as a typed prop table. |
 | **Instant search** | Filter components by name, category or description with `Ctrl / ⌘ + K`. |

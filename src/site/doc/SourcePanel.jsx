@@ -4,6 +4,40 @@ import CodeBlock from '../CodeBlock';
 import CopyButton from '../CopyButton';
 import { extractSnippet } from '../../library/usage';
 
+const FRAMEWORKS = [
+  { id: 'react', label: 'React' },
+  { id: 'vue', label: 'Vue' }
+];
+
+const FrameworkIcon = ({ framework }) =>
+  framework === 'react' ? (
+    <svg
+      className="sp-fw-icon sp-fw-icon--react"
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="2.05" fill="currentColor" />
+      <g fill="none" stroke="currentColor" strokeWidth="1">
+        <ellipse cx="12" cy="12" rx="10.5" ry="4.2" />
+        <ellipse cx="12" cy="12" rx="10.5" ry="4.2" transform="rotate(60 12 12)" />
+        <ellipse cx="12" cy="12" rx="10.5" ry="4.2" transform="rotate(120 12 12)" />
+      </g>
+    </svg>
+  ) : (
+    <svg
+      className="sp-fw-icon sp-fw-icon--vue"
+      viewBox="0 0 261.76 226.69"
+      width="14"
+      height="14"
+      aria-hidden="true"
+    >
+      <path fill="#41B883" d="M161.096.001l-30.225 52.32L100.656.001H.001L130.88 226.69 261.76.001z" />
+      <path fill="#34495E" d="M161.096.001l-30.225 52.32L100.656.001H52.32l78.56 136.06L209.44.001z" />
+    </svg>
+  );
+
 /** 源码文本缓存：key 用 loader 函数本身，组件页卸载后也能被 WeakMap 回收 */
 const sourceCache = new WeakMap();
 const pendingLoads = new WeakMap();
@@ -49,7 +83,8 @@ export default function SourcePanel({
   highlightRange = null,
   highlightExample = false,
   framework = 'react',
-  onFrameworkChange
+  onFrameworkChange,
+  prefetchFramework
 }) {
   const [loaded, setLoaded] = useState({ code: '', status: 'idle', name: null });
 
@@ -119,17 +154,34 @@ export default function SourcePanel({
         </div>
 
         <div className="sp-bar-actions">
-          <label className="sp-framework" title="切换源码框架">
-            <select
-              value={framework}
-              aria-label="源码格式"
-              onChange={event => onFrameworkChange?.(event.target.value)}
-            >
-              <option value="react">React</option>
-              <option value="vue">Vue</option>
-            </select>
-            <ChevronDown size={12} aria-hidden="true" />
-          </label>
+          <div
+            className="sp-frameworks"
+            role="group"
+            aria-label="源码格式"
+            onKeyDown={event => {
+              if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+              event.preventDefault();
+              const next = framework === 'react' ? 'vue' : 'react';
+              onFrameworkChange?.(next);
+              event.currentTarget.querySelector(`[data-framework="${next}"]`)?.focus();
+            }}
+          >
+            {FRAMEWORKS.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                data-framework={item.id}
+                className={`sp-fw${framework === item.id ? ' is-active' : ''}`}
+                aria-pressed={framework === item.id}
+                onClick={() => onFrameworkChange?.(item.id)}
+                onPointerEnter={() => prefetchFramework?.(item.id)}
+                onFocus={() => prefetchFramework?.(item.id)}
+              >
+                <FrameworkIcon framework={item.id} />
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
           {expanded && current && ready && <CopyButton text={loaded.code} />}
           <button
             type="button"
